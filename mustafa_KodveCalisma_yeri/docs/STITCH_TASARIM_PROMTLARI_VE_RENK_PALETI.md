@@ -137,18 +137,19 @@ Create ALL 7 screens (do not skip "Yemek Kitabı" or "Ayarlar"):
 ```text
 Design the "Yaşlı Modu" screen set for "GlikoSes" in Turkish, based on Arnhold et al. (2014) and Nielsen Norman Group senior usability guidelines. Keep the same clean medical palette (#F8FAFC background, #0F4C81 primary), zero emojis, maximum 2-3 calm elements per screen, plain everyday Turkish, >= 56dp buttons. Voice is Method 1 (90% focus); manual entry & food book are simple secondary options.
 
-Create ALL 6 screens (do not skip "Yemek Kitabı" or "Ayarlar"):
+Create ALL 7 screens (do not skip "Yemek Kitabı", "Tabak Fotoğrafı", or "Ayarlar"):
 1. "Ana Ekran (Yaşlı Modu — Ses Odaklı)":
    - Top bar: "Merhaba, Ahmet Bey" + top-right clearly labeled "Ayarlar" button.
    - Calm summary card: "Son Ölçümünüz: 138 mg/dL — Durumunuz Normal (14:20)" + 1-sentence forecast + large "Sonuçlarımı Sesli Dinle" button.
    - CENTER HERO FOCUS: One large, friendly circular/pill microphone button (>= 72dp): "Konuşarak Kaydet" ("Örn: Şekerim 140, yemek yedim").
-   - Bottom subtle links: "Yazıyla Girin" | "Yemek Kitabı".
+   - Bottom subtle links: "Yazıyla Girin" | "Yemek Kitabı" | "Tabak Fotoğrafı".
 2. "Sesli Giriş (Yaşlı Modu Asistan)":
    - Do NOT show a complex multi-box form! Keep 90% of the screen as a calm Voice Assistant: clear soundwave, large readable text showing what was heard, 2 simple confirmation buttons ("Evet, Doğru (Kaydet)" and "Yanlış, Tekrar Söyle"), and one bottom fallback link "Adım Adım Yazıyla Gir".
 3. "Yemek Kitabı (Yaşlı Modu)" (MUST INCLUDE): Simple large-card Turkish food list (e.g. "1 Kase Mercimek Çorbası — 22 g KH") with big "Sesli Dinle" and "Öğünüme Ekle" buttons + "Sık Yediklerim".
-4. "Geçmiş (Yaşlı Modu)": Simple daily cards ("Bugün 3 Ölçüm Yapıldı — Ortalama 136 mg/dL") with large "Sesli Dinle" button on each card.
-5. "Kullanıcı Profili (Yaşlı Modu)": Separate simple screen storing personal last glucose/meal/exercise summary, target range, 6-digit caregiver code, and "Yakınıma Durum Gönder" button.
-6. "Ayarlar (Yaşlı Modu)" (MUST INCLUDE): Separate simple settings screen with only 4 big toggle rows: Sesli Okuma, Büyük Yazı, Hatırlatma Sesi, Mod Değiştir.
+4. "Tabak Fotoğrafı (Yaşlı Modu)" (MUST INCLUDE): Clean, calm camera frame with clear instruction ("Tabağı çerçevenin ortasına getirin"), simple "Tahmini: 45 - 55 g Karbonhidrat" card and large >= 56dp "Sesli Dinle & Onayla" / "Tekrar Çek" buttons.
+5. "Geçmiş (Yaşlı Modu)": Simple daily cards ("Bugün 3 Ölçüm Yapıldı — Ortalama 136 mg/dL") with large "Sesli Dinle" button on each card.
+6. "Kullanıcı Profili (Yaşlı Modu)": Separate simple screen storing personal last glucose/meal/exercise summary, target range, 6-digit caregiver code, and "Yakınıma Durum Gönder" button.
+7. "Ayarlar (Yaşlı Modu)" (MUST INCLUDE): Separate simple settings screen with only 4 big toggle rows: Sesli Okuma, Büyük Yazı, Hatırlatma Sesi, Mod Değiştir.
 ```
 
 ---
@@ -157,19 +158,20 @@ Create ALL 6 screens (do not skip "Yemek Kitabı" or "Ayarlar"):
 ```text
 Design the "Motor Kısıtlılık Modu" screen set for "GlikoSes" in Turkish, strictly following Fitts's Law and WCAG 2.5.5 touch target ergonomics. Keep the same medical palette (#F8FAFC, #0F4C81), zero emojis, NO small sliders, NO swipe gestures. Every button must be >= 72dp tall with >= 20dp spacing. Voice input is the #1 effortless hands-free method so the user barely needs to touch the screen.
 
-Create ALL 6 screens (do not skip "Yemek Kitabı" or "Ayarlar"):
+Create ALL 7 screens (do not skip "Yemek Kitabı", "Tabak Fotoğrafı", or "Ayarlar"):
 1. "Ana Ekran (Motor Mod — Ses Odaklı)":
    - Uncluttered vertical stack with >= 20dp gaps:
    - Compact top card: "138 mg/dL - Normal" + >=72dp "SESLİ DİNLE" button.
    - CENTER HERO FOCUS: Extra-large >= 96dp circular/wide Voice Hub button: "DOKUN VE KONUŞ (Eller Serbest Kayıt)".
-   - Secondary >= 72dp fallback row below: "Yedek Giriş / Yemek Kitabı".
+   - Secondary >= 72dp fallback row below: "Yedek Giriş / Yemek Kitabı / Tabak Fotoğrafı".
    - Bottom bar: 3 extra-wide >= 72dp tabs (Ana Sayfa, Sesli Giriş, Profil/Ayarlar).
 2. "Sesli Giriş (Motor Mod Asistan)":
    - Do NOT crowd with keypad boxes! 90% of screen is hands-free Voice Assistant (waveform + transcribed speech + parsed chips) with just two giant >= 72dp well-spaced buttons ("ONAYLA" and "TEKRAR SÖYLE") and a bottom >= 72dp fallback button "Büyük Tuşlarla Gir".
 3. "Yemek Kitabı (Motor Mod)" (MUST INCLUDE): Giant >= 72dp favorite Turkish meal cards with 20dp gaps ("Mercimek Çorbası — 22g KH", "1 Dilim Ekmek — 15g KH") for single-tap logging without typing.
-4. "Geçmiş (Motor Mod)": Card list with large >= 72dp "Sesli Dinle" buttons separated by wide 20dp margins.
-5. "Kullanıcı Profili (Motor Mod)": Separate screen storing personal glucose/meal/exercise summary, 6-digit caregiver code, and single-tap >= 72dp mode switcher.
-6. "Ayarlar (Motor Mod)" (MUST INCLUDE): Separate screen using giant full-width ON/OFF toggle cards (>= 72dp each, 20dp gap).
+4. "Tabak Fotoğrafı (Motor Mod)" (MUST INCLUDE): Auto-capture / voice-triggered camera frame (no tiny shutter button!) with giant >= 72dp "ONAYLA (45-55 g)" and "YENİDEN ÇEK" buttons separated by 20dp gap.
+5. "Geçmiş (Motor Mod)": Card list with large >= 72dp "Sesli Dinle" buttons separated by wide 20dp margins.
+6. "Kullanıcı Profili (Motor Mod)": Separate screen storing personal glucose/meal/exercise summary, 6-digit caregiver code, and single-tap >= 72dp mode switcher.
+7. "Ayarlar (Motor Mod)" (MUST INCLUDE): Separate screen using giant full-width ON/OFF toggle cards (>= 72dp each, 20dp gap).
 ```
 
 ---
@@ -178,7 +180,7 @@ Create ALL 6 screens (do not skip "Yemek Kitabı" or "Ayarlar"):
 ```text
 Design the "Renk Körlüğü Modu" screen set for "GlikoSes" in Turkish, strictly using the Okabe-Ito (2008) colorblind-safe palette and WCAG 1.4.1 (NO red/green reliance!). Use pure #FFFFFF background, #0072B2 (Blue + Checkmark icon) for Normal/Safe, #E69F00 (Orange + Upward Triangle + dotted pattern) for High (>180), and #D55E00 (Vermilion + Warning Diamond + diagonal /// hatch pattern) for Low (<70). Zero emojis. Keep the EXACT same VOICE-FIRST hierarchy as Standart Mod.
 
-Create ALL 7 screens (do not skip "Yemek Kitabı" or "Ayarlar"):
+Create ALL 8 screens (do not skip "Yemek Kitabı", "Tabak Fotoğrafı", or "Ayarlar"):
 1. "Ana Ekran (Renk Körlüğü — Ses Odaklı)":
    - Compact top card: "138 mg/dL" with blue #0072B2 border + solid Checkmark icon + "HEDEF ARALIKTA" + "Sesli Dinle" button + minimal solid/dashed trend chart.
    - CENTER HERO FOCUS: Large circular acoustic microphone hub (#0072B2 with crisp white mic icon and soundwaves): "Konuşmak İçin Dokunun".
@@ -186,10 +188,11 @@ Create ALL 7 screens (do not skip "Yemek Kitabı" or "Ayarlar"):
 2. "Sesli Giriş (Renk Körlüğü Asistan)":
    - Do NOT show a manual form! 90% Voice Assistant canvas (live waveform, speech bubble, 3 Okabe-Ito icon+color parsed pills, "Onayla ve Kaydet" + "Tekrar Söyle"), and one small bottom link: "Konuşamıyorsanız: Manuel Formu Aç".
 3. "Yemek Kitabı (Renk Körlüğü)" (MUST INCLUDE): Clean Turkish food carb guide where carb impact levels use Okabe-Ito colors + geometric badges (Low/Medium/High GI icons) + "Sık Yediklerim" + "Yeni Yemek Ekle".
-4. "Mini Renk Görme Testi": Clean Okabe-Ito contrast verification screen allowing user to select/test Deuteranopi, Protanopi, or Tritanopi profile.
-5. "Geçmiş & Özet (Renk Körlüğü)": Log rows marked with geometric shape badges (Check = Normal, Up-Triangle = Yüksek, Diamond = Düşük) + "Özeti Sesli Dinle".
-6. "Kullanıcı Profili (Renk Körlüğü)": Separate screen storing personal glucose/meal/exercise summary, active color vision profile (e.g., "Deuteranopi Profili Aktif"), and 6-digit caregiver pairing code.
-7. "Ayarlar (Renk Körlüğü)" (MUST INCLUDE): Separate screen to switch Deuteranopi / Protanopi / Tritanopi palettes, toggle chart hatch patterns ("Grafiklerde Tarama Deseni"), voice speed, and switch modes.
+4. "Tabak Fotoğrafı (Renk Körlüğü)" (MUST INCLUDE): Clean camera viewfinder with Okabe-Ito #0072B2 framing guides and result card showing "45 - 55 g Karbonhidrat" with geometric Checkmark icon + "Sesle Onayla / Kaydet".
+5. "Mini Renk Görme Testi": Clean Okabe-Ito contrast verification screen allowing user to select/test Deuteranopi, Protanopi, or Tritanopi profile.
+6. "Geçmiş & Özet (Renk Körlüğü)": Log rows marked with geometric shape badges (Check = Normal, Up-Triangle = Yüksek, Diamond = Düşük) + "Özeti Sesli Dinle".
+7. "Kullanıcı Profili (Renk Körlüğü)": Separate screen storing personal glucose/meal/exercise summary, active color vision profile (e.g., "Deuteranopi Profili Aktif"), and 6-digit caregiver pairing code.
+8. "Ayarlar (Renk Körlüğü)" (MUST INCLUDE): Separate screen to switch Deuteranopi / Protanopi / Tritanopi palettes, toggle chart hatch patterns ("Grafiklerde Tarama Deseni"), voice speed, and switch modes.
 ```
 
 ---
