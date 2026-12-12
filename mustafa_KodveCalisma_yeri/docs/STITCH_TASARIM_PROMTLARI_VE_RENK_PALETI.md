@@ -1,4 +1,4 @@
-# GlikoSes — Bilimsel Tasarım Sistemi, Renk Setleri ve Google Stitch Promptları
+﻿# GlikoSes — Bilimsel Tasarım Sistemi, Renk Setleri ve Google Stitch Promptları
 
 > **Kural:** Bu doküman, Google Stitch üzerinde tüm ekranları üretirken ve sonrasında Flutter'da `lib/cekirdek/tema/renk_paleti.dart` dosyasını yazarken kullanılacak tek resmi tasarım referansıdır.
 > - **Sıfır emoji, sıfır neon/AI klişesi** (yalnızca temiz Material/Lucide vektör ikonlar ve klinik netlik).
@@ -91,7 +91,7 @@ Create 5 screens:
 ### Prompt 2 — Standart Mod (Temel Referans Tasarım — WCAG AA, Gerçek Ses Odaklı + Ayarlar Dahil)
 ```text
 Design the "Standart Mod" screen set for "GlikoSes" in Turkish. Clean, ultra-uncluttered modern medical UI (#F8FAFC background, #FFFFFF cards, #0F4C81 primary, #0D9488 normal, #D97706 high, #DC2626 low). Zero emojis, only crisp vector icons.
-CRITICAL VOICE-FIRST RULE: GlikoSes is a VOICE-FIRST diabetes assistant! Do NOT make it look like a regular form app. Method 1 (80% visual priority) is Voice Input & Voice Listening; Method 2 (Manual Text or Camera) is secondary/collapsed.
+CRITICAL VOICE-FIRST RULE: GlikoSes is a VOICE-FIRST diabetes assistant! Do NOT make it look like a regular form app. Method 1 (90% visual priority) is Voice Input & Voice Listening; Method 2 (Manual Text or Camera) is secondary/collapsed.
 
 Create ALL 6 screens (do not skip "Ayarlar"):
 1. "Ana Ekran (Ses Odaklı)":
@@ -101,7 +101,7 @@ Create ALL 6 screens (do not skip "Ayarlar"):
    - Bottom subtle fallback row (small clean text/outline buttons): "Yazıyla Gir" | "Tabak Fotoğrafı".
    - Bottom nav (4 tabs): Ana Sayfa, Sesli Giriş, Geçmiş, Profil.
 2. "Sesli Giriş (Asistan Ekranı)":
-   - Do NOT show a multi-field manual form! Keep 80% of the screen as a clean Voice Assistant canvas: large live audio waveform, transcribed speech bubble ("Şekerim 145, 60 g karbonhidrat yedim"), 3 clean parsed result pills (Glikoz: 145 mg/dL, KH: 60 g, Egzersiz: Yok), and "Onayla ve Kaydet" + "Tekrar Söyle" buttons.
+   - Do NOT show a multi-field manual form! Keep 90% of the screen as a clean Voice Assistant canvas: large live audio waveform, transcribed speech bubble ("Şekerim 145, 60 g karbonhidrat yedim"), 3 clean parsed result pills (Glikoz: 145 mg/dL, KH: 60 g, Egzersiz: Yok), and "Onayla ve Kaydet" + "Tekrar Söyle" buttons.
    - At the very bottom, one small subtle link: "Konuşamıyorsanız: Manuel Formu Aç".
 3. "Tabak Fotoğrafı (KH Prototipi)": Clean camera viewfinder frame with framing guide and bottom result card showing estimated range "45 - 55 g Karbonhidrat" + "Sesle Onayla / Kaydet".
 4. "Yemek Kitabı (KH Rehberi)" (MUST INCLUDE): Clean searchable & voice-readable Turkish Food & Carbohydrate Book screen (e.g. Mercimek Çorbası: 22g, 1 Dilim Ekmek: 15g, Elma: 18g) + "Sık Yediklerim" tab + "Yeni Yemek Ekle" + tap any meal to add directly to today's log.
@@ -123,7 +123,7 @@ Create ALL 7 screens (do not skip "Yemek Kitabı" or "Ayarlar"):
    - CENTER HERO FOCUS: Large high-contrast circular acoustic microphone button (#FACC15 with black mic icon and glowing #38BDF8 soundwave rings): "KONUŞMAK İÇİN DOKUNUN".
    - Bottom subtle fallback links: "YAZIYLA GİR" | "YEMEK KİTABI" | "TABAK FOTOĞRAFI" (outlined #38BDF8).
 2. "Sesli Giriş (Az Gören Asistan)":
-   - Do NOT show a cramped manual form! Dedicate 80% of the screen to a high-contrast Voice Assistant canvas: oversized audio waveform (#FACC15), large 24sp transcribed speech text, 3 high-contrast parsed chips (GLİKOZ: 145 | KH: 60g | EGZERSİZ: YOK), and huge "ONAYLA" (#FACC15) / "TEKRAR SÖYLE" (#38BDF8) buttons. At the very bottom: small link "Konuşamıyorsanız: Büyük Yazılı Formu Aç".
+   - Do NOT show a cramped manual form! Dedicate 90% of the screen to a high-contrast Voice Assistant canvas: oversized audio waveform (#FACC15), large 24sp transcribed speech text, 3 high-contrast parsed chips (GLİKOZ: 145 | KH: 60g | EGZERSİZ: YOK), and huge "ONAYLA" (#FACC15) / "TEKRAR SÖYLE" (#38BDF8) buttons. At the very bottom: small link "Konuşamıyorsanız: Büyük Yazılı Formu Aç".
 3. "Yemek Kitabı (Az Gören KH Rehberi)" (MUST INCLUDE): High-contrast searchable & voice-readable Turkish food carb guide (large 22sp items: Mercimek Çorbası 22g, Ekmek 15g) + "SIK YEDİKLERİM" + "YENİ YEMEK EKLE" + huge "SESLE DİNLE / SEÇ" buttons.
 4. "Tabak Fotoğrafı (Az Gören)": High-contrast camera viewfinder with thick #FACC15 framing corners and large "45 - 55 g KH" result card.
 5. "Geçmiş & Özet (Az Gören)": Large-font list cards showing time, glucose, and trend status with prominent "ÖZETİ SESLİ DİNLE" button.
@@ -135,7 +135,7 @@ Create ALL 7 screens (do not skip "Yemek Kitabı" or "Ayarlar"):
 
 ### Prompt 4 — Yaşlı Modu (Arnhold vd. 2014 & NN/g — Düşük Bilişsel Yük & Ses Öncelikli)
 ```text
-Design the "Yaşlı Modu" screen set for "GlikoSes" in Turkish, based on Arnhold et al. (2014) and Nielsen Norman Group senior usability guidelines. Keep the same clean medical palette (#F8FAFC background, #0F4C81 primary), zero emojis, maximum 2-3 calm elements per screen, plain everyday Turkish, >= 56dp buttons. Voice is Method 1 (80% focus); manual entry & food book are simple secondary options.
+Design the "Yaşlı Modu" screen set for "GlikoSes" in Turkish, based on Arnhold et al. (2014) and Nielsen Norman Group senior usability guidelines. Keep the same clean medical palette (#F8FAFC background, #0F4C81 primary), zero emojis, maximum 2-3 calm elements per screen, plain everyday Turkish, >= 56dp buttons. Voice is Method 1 (90% focus); manual entry & food book are simple secondary options.
 
 Create ALL 6 screens (do not skip "Yemek Kitabı" or "Ayarlar"):
 1. "Ana Ekran (Yaşlı Modu — Ses Odaklı)":
@@ -144,7 +144,7 @@ Create ALL 6 screens (do not skip "Yemek Kitabı" or "Ayarlar"):
    - CENTER HERO FOCUS: One large, friendly circular/pill microphone button (>= 72dp): "Konuşarak Kaydet" ("Örn: Şekerim 140, yemek yedim").
    - Bottom subtle links: "Yazıyla Girin" | "Yemek Kitabı".
 2. "Sesli Giriş (Yaşlı Modu Asistan)":
-   - Do NOT show a complex multi-box form! Keep 80% of the screen as a calm Voice Assistant: clear soundwave, large readable text showing what was heard, 2 simple confirmation buttons ("Evet, Doğru (Kaydet)" and "Yanlış, Tekrar Söyle"), and one bottom fallback link "Adım Adım Yazıyla Gir".
+   - Do NOT show a complex multi-box form! Keep 90% of the screen as a calm Voice Assistant: clear soundwave, large readable text showing what was heard, 2 simple confirmation buttons ("Evet, Doğru (Kaydet)" and "Yanlış, Tekrar Söyle"), and one bottom fallback link "Adım Adım Yazıyla Gir".
 3. "Yemek Kitabı (Yaşlı Modu)" (MUST INCLUDE): Simple large-card Turkish food list (e.g. "1 Kase Mercimek Çorbası — 22 g KH") with big "Sesli Dinle" and "Öğünüme Ekle" buttons + "Sık Yediklerim".
 4. "Geçmiş (Yaşlı Modu)": Simple daily cards ("Bugün 3 Ölçüm Yapıldı — Ortalama 136 mg/dL") with large "Sesli Dinle" button on each card.
 5. "Kullanıcı Profili (Yaşlı Modu)": Separate simple screen storing personal last glucose/meal/exercise summary, target range, 6-digit caregiver code, and "Yakınıma Durum Gönder" button.
@@ -165,7 +165,7 @@ Create ALL 6 screens (do not skip "Yemek Kitabı" or "Ayarlar"):
    - Secondary >= 72dp fallback row below: "Yedek Giriş / Yemek Kitabı".
    - Bottom bar: 3 extra-wide >= 72dp tabs (Ana Sayfa, Sesli Giriş, Profil/Ayarlar).
 2. "Sesli Giriş (Motor Mod Asistan)":
-   - Do NOT crowd with keypad boxes! 80% of screen is hands-free Voice Assistant (waveform + transcribed speech + parsed chips) with just two giant >= 72dp well-spaced buttons ("ONAYLA" and "TEKRAR SÖYLE") and a bottom >= 72dp fallback button "Büyük Tuşlarla Gir".
+   - Do NOT crowd with keypad boxes! 90% of screen is hands-free Voice Assistant (waveform + transcribed speech + parsed chips) with just two giant >= 72dp well-spaced buttons ("ONAYLA" and "TEKRAR SÖYLE") and a bottom >= 72dp fallback button "Büyük Tuşlarla Gir".
 3. "Yemek Kitabı (Motor Mod)" (MUST INCLUDE): Giant >= 72dp favorite Turkish meal cards with 20dp gaps ("Mercimek Çorbası — 22g KH", "1 Dilim Ekmek — 15g KH") for single-tap logging without typing.
 4. "Geçmiş (Motor Mod)": Card list with large >= 72dp "Sesli Dinle" buttons separated by wide 20dp margins.
 5. "Kullanıcı Profili (Motor Mod)": Separate screen storing personal glucose/meal/exercise summary, 6-digit caregiver code, and single-tap >= 72dp mode switcher.
@@ -184,7 +184,7 @@ Create ALL 7 screens (do not skip "Yemek Kitabı" or "Ayarlar"):
    - CENTER HERO FOCUS: Large circular acoustic microphone hub (#0072B2 with crisp white mic icon and soundwaves): "Konuşmak İçin Dokunun".
    - Bottom subtle fallback links: "Yazıyla Gir" | "Yemek Kitabı" | "Tabak Fotoğrafı".
 2. "Sesli Giriş (Renk Körlüğü Asistan)":
-   - Do NOT show a manual form! 80% Voice Assistant canvas (live waveform, speech bubble, 3 Okabe-Ito icon+color parsed pills, "Onayla ve Kaydet" + "Tekrar Söyle"), and one small bottom link: "Konuşamıyorsanız: Manuel Formu Aç".
+   - Do NOT show a manual form! 90% Voice Assistant canvas (live waveform, speech bubble, 3 Okabe-Ito icon+color parsed pills, "Onayla ve Kaydet" + "Tekrar Söyle"), and one small bottom link: "Konuşamıyorsanız: Manuel Formu Aç".
 3. "Yemek Kitabı (Renk Körlüğü)" (MUST INCLUDE): Clean Turkish food carb guide where carb impact levels use Okabe-Ito colors + geometric badges (Low/Medium/High GI icons) + "Sık Yediklerim" + "Yeni Yemek Ekle".
 4. "Mini Renk Görme Testi": Clean Okabe-Ito contrast verification screen allowing user to select/test Deuteranopi, Protanopi, or Tritanopi profile.
 5. "Geçmiş & Özet (Renk Körlüğü)": Log rows marked with geometric shape badges (Check = Normal, Up-Triangle = Yüksek, Diamond = Düşük) + "Özeti Sesli Dinle".
@@ -207,3 +207,4 @@ Create 4 minimalist OLED-black (#000000) screens:
 3. "Sesli Onay / Özet / Yemek Kitabı Sorgusu": Minimalist OLED black screen with centered audio waveform animation and huge single-tap "ONAYLA" / "TEKRAR SÖYLE" split bottom half for effortless blind touch (handles glucose logs, summaries, and voice Food Book queries).
 4. "Ayarlar & Kullanıcı Profili (Görme Engelli Modu)": Opened ONLY from the top-right gear icon. Clean linear vertical list (TalkBack-friendly, 1 item per row): Kullanıcı Profili & Son Ölçüm Özeti, 6 Haneli Yakın Eşleştirme Kodu, Sesli Asistan Hızı (Yavaş / Normal / Hızlı), Fiziksel Ses Tuşuyla Başlatma (Açık/Kapalı), Mod Değiştir (Acil Durum Çıkışı).
 ```
+
