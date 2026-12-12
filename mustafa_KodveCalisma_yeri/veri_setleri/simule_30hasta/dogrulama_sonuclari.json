@@ -1,0 +1,298 @@
+{
+  "veri_seti": "data\\simglucose_30hasta.csv",
+  "bolme": {
+    "egitim_sayisi": 20,
+    "dogrulama_sayisi": 5,
+    "test_sayisi": 5,
+    "egitim_hastalari": [
+      "cocuk_01",
+      "cocuk_02",
+      "cocuk_03",
+      "cocuk_04",
+      "cocuk_05",
+      "cocuk_06",
+      "cocuk_07",
+      "ergen_01",
+      "ergen_02",
+      "ergen_03",
+      "ergen_04",
+      "ergen_05",
+      "ergen_06",
+      "ergen_07",
+      "yetiskin_01",
+      "yetiskin_02",
+      "yetiskin_03",
+      "yetiskin_04",
+      "yetiskin_05",
+      "yetiskin_06"
+    ],
+    "dogrulama_hastalari": [
+      "cocuk_08",
+      "ergen_08",
+      "ergen_09",
+      "yetiskin_07",
+      "yetiskin_08"
+    ],
+    "test_hastalari": [
+      "cocuk_09",
+      "cocuk_10",
+      "ergen_10",
+      "yetiskin_09",
+      "yetiskin_10"
+    ]
+  },
+  "ufuklar": {
+    "20dk": {
+      "modeller": {
+        "persistence": {
+          "genel": {
+            "n": 2680,
+            "mae": 7.77,
+            "rmse": 11.533
+          },
+          "hipo": {
+            "n": 136,
+            "mae": 4.838,
+            "rmse": 6.277
+          },
+          "hiper": {
+            "n": 214,
+            "mae": 17.486,
+            "rmse": 22.846
+          },
+          "clarke_yuzde": {
+            "A": 97.09,
+            "B": 2.84,
+            "C": 0.0,
+            "D": 0.07,
+            "E": 0.0
+          },
+          "zaman_kazanci_dk": 20.0
+        },
+        "dogrusal_ekstrapolasyon": {
+          "genel": {
+            "n": 2680,
+            "mae": 7.111,
+            "rmse": 9.233
+          },
+          "hipo": {
+            "n": 136,
+            "mae": 5.912,
+            "rmse": 7.362
+          },
+          "hiper": {
+            "n": 214,
+            "mae": 9.813,
+            "rmse": 12.171
+          },
+          "clarke_yuzde": {
+            "A": 98.21,
+            "B": 1.75,
+            "C": 0.0,
+            "D": 0.04,
+            "E": 0.0
+          },
+          "zaman_kazanci_dk": 20.0
+        },
+        "fizyolojik_cekirdek": {
+          "genel": {
+            "n": 2680,
+            "mae": 6.258,
+            "rmse": 8.753
+          },
+          "hipo": {
+            "n": 136,
+            "mae": 4.319,
+            "rmse": 5.585
+          },
+          "hiper": {
+            "n": 214,
+            "mae": 13.286,
+            "rmse": 16.941
+          },
+          "clarke_yuzde": {
+            "A": 99.63,
+            "B": 0.37,
+            "C": 0.0,
+            "D": 0.0,
+            "E": 0.0
+          },
+          "zaman_kazanci_dk": 20.0
+        },
+        "puruzsuz_tanh_mlp": {
+          "genel": {
+            "n": 2680,
+            "mae": 4.229,
+            "rmse": 5.425
+          },
+          "hipo": {
+            "n": 136,
+            "mae": 3.948,
+            "rmse": 5.104
+          },
+          "hiper": {
+            "n": 214,
+            "mae": 4.756,
+            "rmse": 6.028
+          },
+          "clarke_yuzde": {
+            "A": 99.89,
+            "B": 0.11,
+            "C": 0.0,
+            "D": 0.0,
+            "E": 0.0
+          },
+          "zaman_kazanci_dk": 20.0
+        }
+      },
+      "wilcoxon_testleri": {
+        "dogrusal_ekstrapolasyon_vs_persistence": {
+          "istatistik": 1747845.0,
+          "p_degeri": 0.5387028973108232,
+          "anlamli_p_0_05": false
+        },
+        "fizyolojik_cekirdek_vs_persistence": {
+          "istatistik": 204695.0,
+          "p_degeri": 3.060005448852576e-22,
+          "anlamli_p_0_05": true
+        },
+        "puruzsuz_tanh_mlp_vs_persistence": {
+          "istatistik": 933707.0,
+          "p_degeri": 8.03466801153828e-103,
+          "anlamli_p_0_05": true
+        },
+        "puruzsuz_tanh_mlp_vs_fizyolojik": {
+          "istatistik": 1175857.0,
+          "p_degeri": 4.2926398234539143e-54,
+          "anlamli_p_0_05": true
+        }
+      }
+    },
+    "30dk": {
+      "modeller": {
+        "persistence": {
+          "genel": {
+            "n": 2670,
+            "mae": 10.916,
+            "rmse": 16.524
+          },
+          "hipo": {
+            "n": 136,
+            "mae": 6.927,
+            "rmse": 8.681
+          },
+          "hiper": {
+            "n": 214,
+            "mae": 27.505,
+            "rmse": 35.493
+          },
+          "clarke_yuzde": {
+            "A": 91.76,
+            "B": 7.72,
+            "C": 0.0,
+            "D": 0.52,
+            "E": 0.0
+          },
+          "zaman_kazanci_dk": 30.0
+        },
+        "dogrusal_ekstrapolasyon": {
+          "genel": {
+            "n": 2670,
+            "mae": 10.538,
+            "rmse": 14.181
+          },
+          "hipo": {
+            "n": 136,
+            "mae": 8.158,
+            "rmse": 10.225
+          },
+          "hiper": {
+            "n": 214,
+            "mae": 18.73,
+            "rmse": 23.512
+          },
+          "clarke_yuzde": {
+            "A": 92.96,
+            "B": 6.82,
+            "C": 0.0,
+            "D": 0.22,
+            "E": 0.0
+          },
+          "zaman_kazanci_dk": 30.0
+        },
+        "fizyolojik_cekirdek": {
+          "genel": {
+            "n": 2670,
+            "mae": 8.74,
+            "rmse": 12.669
+          },
+          "hipo": {
+            "n": 136,
+            "mae": 6.336,
+            "rmse": 7.922
+          },
+          "hiper": {
+            "n": 214,
+            "mae": 19.268,
+            "rmse": 24.871
+          },
+          "clarke_yuzde": {
+            "A": 95.39,
+            "B": 4.61,
+            "C": 0.0,
+            "D": 0.0,
+            "E": 0.0
+          },
+          "zaman_kazanci_dk": 30.0
+        },
+        "puruzsuz_tanh_mlp": {
+          "genel": {
+            "n": 2670,
+            "mae": 5.477,
+            "rmse": 7.593
+          },
+          "hipo": {
+            "n": 136,
+            "mae": 5.786,
+            "rmse": 7.057
+          },
+          "hiper": {
+            "n": 214,
+            "mae": 7.658,
+            "rmse": 10.052
+          },
+          "clarke_yuzde": {
+            "A": 98.88,
+            "B": 1.09,
+            "C": 0.0,
+            "D": 0.04,
+            "E": 0.0
+          },
+          "zaman_kazanci_dk": 30.0
+        }
+      },
+      "wilcoxon_testleri": {
+        "dogrusal_ekstrapolasyon_vs_persistence": {
+          "istatistik": 1662354.5,
+          "p_degeri": 0.014319458691970322,
+          "anlamli_p_0_05": true
+        },
+        "fizyolojik_cekirdek_vs_persistence": {
+          "istatistik": 199210.0,
+          "p_degeri": 1.7534665372749817e-24,
+          "anlamli_p_0_05": true
+        },
+        "puruzsuz_tanh_mlp_vs_persistence": {
+          "istatistik": 850330.0,
+          "p_degeri": 3.4743808226506543e-121,
+          "anlamli_p_0_05": true
+        },
+        "puruzsuz_tanh_mlp_vs_fizyolojik": {
+          "istatistik": 1058864.0,
+          "p_degeri": 8.249147998648003e-74,
+          "anlamli_p_0_05": true
+        }
+      }
+    }
+  }
+}

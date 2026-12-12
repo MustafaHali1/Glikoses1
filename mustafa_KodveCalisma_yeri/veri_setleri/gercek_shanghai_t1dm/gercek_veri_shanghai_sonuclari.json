@@ -1,0 +1,57 @@
+{
+  "veri_seti": "ShanghaiT1DM (Gercek Tip 1 Diyabet Hastalari - Figshare)",
+  "benzersiz_hasta": 12,
+  "dosya_sayisi": 16,
+  "toplam_olcum_satiri": 15695,
+  "egitim_hastalari": [
+    "1001",
+    "1002",
+    "1003",
+    "1004",
+    "1005",
+    "1006"
+  ],
+  "test_hastalari": [
+    "1009",
+    "1010",
+    "1011",
+    "1012"
+  ],
+  "egitim_ornek": 10018,
+  "test_ornek": 3434,
+  "modeller_30dk": {
+    "persistence": {
+      "mae": 16.53,
+      "rmse": 22.93,
+      "hipo_mae": 11.6,
+      "hiper_mae": 18.84,
+      "clarke_A_yuzde": 86.58,
+      "clarke_AB_yuzde": 98.72
+    },
+    "dogrusal_ekstrapolasyon": {
+      "mae": 14.62,
+      "rmse": 21.04,
+      "hipo_mae": 10.35,
+      "hiper_mae": 16.7,
+      "clarke_A_yuzde": 89.9,
+      "clarke_AB_yuzde": 99.83
+    },
+    "fizyolojik_cekirdek": {
+      "mae": 16.53,
+      "rmse": 22.93,
+      "hipo_mae": 11.6,
+      "hiper_mae": 18.84,
+      "clarke_A_yuzde": 86.58,
+      "clarke_AB_yuzde": 98.72
+    },
+    "puruzsuz_tanh_mlp": {
+      "mae": 11.98,
+      "rmse": 16.98,
+      "hipo_mae": 8.4,
+      "hiper_mae": 13.37,
+      "clarke_A_yuzde": 92.95,
+      "clarke_AB_yuzde": 99.65
+    }
+  },
+  "wilcoxon_mlp_vs_persistence_p": 1.5752886795170856e-109
+}
