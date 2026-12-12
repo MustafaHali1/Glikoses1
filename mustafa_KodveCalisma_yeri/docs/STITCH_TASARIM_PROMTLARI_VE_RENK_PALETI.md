@@ -85,75 +85,102 @@ Create 5 screens:
 
 ---
 
-### Prompt 2 — Standart Mod (Temel Referans Tasarım — WCAG AA, Ses Odaklı Sade Ana Ekran)
+### Prompt 2 — Standart Mod (Temel Referans Tasarım — WCAG AA, Gerçek Ses Odaklı + Ayarlar Dahil)
 ```text
 Design the "Standart Mod" screen set for "GlikoSes" in Turkish. Clean, ultra-uncluttered modern medical UI (#F8FAFC background, #FFFFFF cards, #0F4C81 primary, #0D9488 normal, #D97706 high, #DC2626 low). Zero emojis, only crisp vector icons.
-CORE RULE: GlikoSes is voice-first! Method 1 (primary focus) is Voice Input & Voice Read-aloud; Method 2 (fallback if voice is not possible) is Manual Text or Plate Photo. Keep the home screen calm and uncluttered (max 2-3 clean blocks).
+CRITICAL VOICE-FIRST RULE: GlikoSes is a VOICE-FIRST diabetes assistant! Do NOT make it look like a regular form app. Method 1 (80% visual priority) is Voice Input & Voice Listening; Method 2 (Manual Text or Camera) is secondary/collapsed.
 
-Create 6 screens:
-1. "Ana Ekran": Top greeting + subtle mode badge ("Standart Mod") + small "Sesli Dinle" speaker icon on the hero card. Hero card shows latest glucose "138 mg/dL" with "Hedef Aralıkta" pill and simple 30-min trend ("30 dk tahmin: 145 ± 15 mg/dL") + clean minimal line chart. Primary focal action: One prominent, calm "Sesle Kaydet" microphone button ("Örn: Şekerim 145, 60 g yedim"). Below it, two smaller subtle fallback links/buttons: "Yazıyla Gir" and "Tabak Fotoğrafı". Bottom nav: Ana Sayfa, Ses/Giriş, Geçmiş, Profil.
-2. "Veri Girişi (Ses Öncelikli + Manuel Seçenek)": Top voice capture bar ("Mikrofona dokun ve söyle" with live waveform + parsed chips: Şeker / Karbonhidrat / Egzersiz / İnsülin). Below a clean divider: fallback manual numeric inputs + optional User-Logged Insulin (U) with disclaimer "Yalnızca kayıt amaçlıdır".
+Create ALL 6 screens (do not skip "Ayarlar"):
+1. "Ana Ekran (Ses Odaklı)":
+   - Top bar: "Merhaba, Zeynep", subtle "Standart Mod" pill, top-right Settings gear icon.
+   - Compact top summary card: "138 mg/dL" + "Hedef Aralıkta" pill + minimal 30-min trend sparkline ("30 dk tahmin: 145 ± 15 mg/dL") + prominent "Sesli Dinle" speaker button.
+   - CENTER HERO FOCUS (Voice-First): A large, inviting circular/pill acoustic microphone hub with subtle animated soundwaves: "Konuşmak İçin Dokunun" ("Örn: Şekerim 145, 60 g karbonhidrat yedim").
+   - Bottom subtle fallback row (small clean text/outline buttons): "Yazıyla Gir" | "Tabak Fotoğrafı".
+   - Bottom nav (4 tabs): Ana Sayfa, Sesli Giriş, Geçmiş, Profil.
+2. "Sesli Giriş (Asistan Ekranı)":
+   - Do NOT show a multi-field manual form! Keep 80% of the screen as a clean Voice Assistant canvas: large live audio waveform, transcribed speech bubble ("Şekerim 145, 60 g karbonhidrat yedim"), 3 clean parsed result pills (Glikoz: 145 mg/dL, KH: 60 g, Egzersiz: Yok), and "Onayla ve Kaydet" + "Tekrar Söyle" buttons.
+   - At the very bottom, one small subtle link: "Konuşamıyorsanız: Manuel Formu Aç".
 3. "Tabak Fotoğrafı (KH Prototipi)": Clean camera viewfinder frame with framing guide and bottom result card showing estimated range "45 - 55 g Karbonhidrat" + "Sesle Onayla / Kaydet".
-4. "Geçmiş & Eğilim Özeti": Daily/Weekly summary stats (Ortalama, Hipo/Hiper sayısı) with a "Özeti Sesli Dinle" button, clean chronological log list, and "Raporu Dışa Aktar (PDF/CSV)".
+4. "Geçmiş & Eğilim Özeti": Daily/Weekly summary stats (Ortalama, Hipo/Hiper sayısı) with a prominent "Özeti Sesli Dinle" button, clean chronological log list, and "Raporu Dışa Aktar (PDF/CSV)".
 5. "Kullanıcı Profili": Separate profile screen with user info, target range settings, paired caregiver code, and accessibility mode switcher.
-6. "Ayarlar": Separate settings screen with notification thresholds (<70 / >180 mg/dL), voice assistant speed/tone, dark/light theme, and data privacy controls.
+6. "Ayarlar" (MUST INCLUDE): Separate settings screen opened from the top-right gear icon: Bildirim Eşikleri (<70 / >180 mg/dL), Sesli Asistan Hızı & Ses Tonu, Otomatik Sesli Okuma toggle, Tema (Açık/Koyu), Erişilebilirlik Modu Değiştir, and Veri Gizliliği.
 ```
 
 ---
 
 ### Prompt 3 — Az Gören Modu (WCAG 2.2 AAA — Yüksek Kontrast, Büyük Tipografi & Ses Odaklı)
 ```text
-Design the "Az Gören Modu" screen set for "GlikoSes" in Turkish, strictly following WCAG 2.2 AAA (contrast >= 7:1). Keep the exact same uncluttered voice-first hierarchy as Standart Mod: matte dark background (#0B0F19), high-contrast cards (#111827) with thick 2px borders (#FACC15 or #38BDF8), bold oversized typography (22sp-36sp), thick chart lines (4px), and zero emojis.
+Design the "Az Gören Modu" screen set for "GlikoSes" in Turkish, strictly following WCAG 2.2 AAA (contrast >= 7:1). Keep the EXACT same uncluttered VOICE-FIRST layout as Standart Mod, adapted with high-contrast visuals: matte dark background (#0B0F19), high-contrast cards (#111827) with thick 2px borders (#FACC15 or #38BDF8), bold oversized typography (22sp-36sp), thick chart lines (4px), and zero emojis.
 
-Create 5 screens:
-1. "Ana Ekran (Az Gören)": Huge bold "138 mg/dL" in pure #FFFFFF, high-contrast #FACC15 pill "HEDEF ARALIKTA" + big "SESLİ DİNLE" button. Primary full-width action: "SESLE VERİ GİR" in #FACC15 with black text. Secondary smaller fallback buttons below: "YAZIYLA GİR" and "TABAK FOTOĞRAFI" outlined #38BDF8.
-2. "Veri Girişi (Az Gören)": Voice-first top capture card ("DOKUN VE SÖYLE" with high-contrast waveform) plus oversized fallback numeric +/- stepper fields and clear voice read-back confirmation.
-3. "Geçmiş & Özet (Az Gören)": Large-font list cards showing time, glucose, and trend status with "SESLİ DİNLE" action.
+Create ALL 5 screens (do not skip "Ayarlar"):
+1. "Ana Ekran (Az Gören — Ses Odaklı)":
+   - Top bar: "Merhaba, Zeynep" + "AZ GÖREN MODU" badge + top-right large Settings gear icon (#FACC15).
+   - Compact top summary card: Huge bold "138 mg/dL" (#FFFFFF) + high-contrast #FACC15 pill "HEDEF ARALIKTA" + thick #38BDF8 trend line + big "SESLİ DİNLE" button.
+   - CENTER HERO FOCUS: Large high-contrast circular acoustic microphone button (#FACC15 with black mic icon and glowing #38BDF8 soundwave rings): "KONUŞMAK İÇİN DOKUNUN".
+   - Bottom subtle fallback links: "YAZIYLA GİR" | "TABAK FOTOĞRAFI" (outlined #38BDF8).
+2. "Sesli Giriş (Az Gören Asistan)":
+   - Do NOT show a cramped manual form! Dedicate 80% of the screen to a high-contrast Voice Assistant canvas: oversized audio waveform (#FACC15), large 24sp transcribed speech text, 3 high-contrast parsed chips (GLİKOZ: 145 | KH: 60g | EGZERSİZ: YOK), and huge "ONAYLA" (#FACC15) / "TEKRAR SÖYLE" (#38BDF8) buttons. At the very bottom: small link "Konuşamıyorsanız: Büyük Yazılı Formu Aç".
+3. "Geçmiş & Özet (Az Gören)": Large-font list cards showing time, glucose, and trend status with prominent "ÖZETİ SESLİ DİNLE" button.
 4. "Kullanıcı Profili (Az Gören)": Separate high-contrast profile page with large readable labels and mode switch button.
-5. "Ayarlar (Az Gören)": Separate high-contrast settings page with text scale slider (Büyük / Çok Büyük / Ekstra Büyük), high-contrast theme selector (Siyah-Sarı / Siyah-Camgöbeği), and voice speed/read-aloud toggle.
+5. "Ayarlar (Az Gören)" (MUST INCLUDE): Separate high-contrast settings page with text scale slider (Büyük / Çok Büyük / Ekstra Büyük), high-contrast theme selector (Siyah-Sarı / Siyah-Camgöbeği), and voice speed/read-aloud toggle.
 ```
 
 ---
 
 ### Prompt 4 — Yaşlı Modu (Arnhold vd. 2014 & NN/g — Düşük Bilişsel Yük & Ses Öncelikli)
 ```text
-Design the "Yaşlı Modu" screen set for "GlikoSes" in Turkish, based on Arnhold et al. (2014) and Nielsen Norman Group senior usability guidelines. Keep the same clean medical palette (#F8FAFC background, #0F4C81 primary), zero emojis, maximum 2-3 calm actions per screen, plain everyday Turkish, >= 56dp buttons. Voice is Method 1; step-by-step text entry is Method 2 fallback.
+Design the "Yaşlı Modu" screen set for "GlikoSes" in Turkish, based on Arnhold et al. (2014) and Nielsen Norman Group senior usability guidelines. Keep the same clean medical palette (#F8FAFC background, #0F4C81 primary), zero emojis, maximum 2-3 calm elements per screen, plain everyday Turkish, >= 56dp buttons. Voice is Method 1 (80% focus); manual entry is hidden behind a simple fallback link.
 
-Create 5 screens:
-1. "Ana Ekran (Yaşlı Modu)": Calm card: "Son Ölçümünüz: 138 mg/dL — Durumunuz Normal (Saat 14:20)" and 1-sentence forecast. Two clear primary voice buttons: "Sesle Yeni Kayıt Yap (Önerilen)" and "Sonuçlarımı Sesli Dinle". One subtle fallback link at bottom: "Konuşamıyorsanız Yazıyla Girin".
-2. "Adım Adım Veri Girişi (Yaşlı Modu)": Voice button at top ("Söyleyerek Doldur"), or fallback 3-step wizard (Adım 1/3: Şeker -> Adım 2/3: Öğün/Hareket -> Adım 3/3: Onay) with giant keypad and "Geri" / "Devam Et".
+Create ALL 5 screens (do not skip "Ayarlar"):
+1. "Ana Ekran (Yaşlı Modu — Ses Odaklı)":
+   - Top bar: "Merhaba, Ahmet Bey" + top-right clearly labeled "Ayarlar" button.
+   - Calm summary card: "Son Ölçümünüz: 138 mg/dL — Durumunuz Normal (14:20)" + 1-sentence forecast + large "Sonuçlarımı Sesli Dinle" button.
+   - CENTER HERO FOCUS: One large, friendly circular/pill microphone button (>= 72dp): "Konuşarak Kaydet" ("Örn: Şekerim 140, yemek yedim").
+   - Bottom subtle link: "Konuşamıyorsanız: Yazıyla Girin".
+2. "Sesli Giriş (Yaşlı Modu Asistan)":
+   - Do NOT show a complex multi-box form! Keep 80% of the screen as a calm Voice Assistant: clear soundwave, large readable text showing what was heard, 2 simple confirmation buttons ("Evet, Doğru (Kaydet)" and "Yanlış, Tekrar Söyle"), and one bottom fallback link "Adım Adım Yazıyla Gir".
 3. "Geçmiş (Yaşlı Modu)": Simple daily cards ("Bugün 3 Ölçüm Yapıldı — Ortalama 136 mg/dL") with large "Sesli Dinle" button on each card.
 4. "Kullanıcı Profili (Yaşlı Modu)": Separate simple screen with name, target range, and "Yakınıma Durum Gönder" button.
-5. "Ayarlar (Yaşlı Modu)": Separate simple settings screen with only 4 big toggle rows: Sesli Okuma, Büyük Yazı, Hatırlatma Sesi, Mod Değiştir.
+5. "Ayarlar (Yaşlı Modu)" (MUST INCLUDE): Separate simple settings screen with only 4 big toggle rows: Sesli Okuma, Büyük Yazı, Hatırlatma Sesi, Mod Değiştir.
 ```
 
 ---
 
 ### Prompt 5 — Motor Kısıtlılık Modu (Fitts Yasası & WCAG 2.5.5 — >= 72dp & Ses Öncelikli)
 ```text
-Design the "Motor Kısıtlılık Modu" screen set for "GlikoSes" in Turkish, strictly following Fitts's Law and WCAG 2.5.5 touch target ergonomics. Keep the same medical palette (#F8FAFC, #0F4C81), zero emojis, NO small sliders, NO swipe gestures. Every button must be >= 72dp tall with >= 20dp spacing. Voice input is the #1 effortless method (minimal hand movement); large preset buttons are #2 fallback.
+Design the "Motor Kısıtlılık Modu" screen set for "GlikoSes" in Turkish, strictly following Fitts's Law and WCAG 2.5.5 touch target ergonomics. Keep the same medical palette (#F8FAFC, #0F4C81), zero emojis, NO small sliders, NO swipe gestures. Every button must be >= 72dp tall with >= 20dp spacing. Voice input is the #1 effortless hands-free method so the user barely needs to touch the screen.
 
-Create 5 screens:
-1. "Ana Ekran (Motor Mod)": Uncluttered vertical stack with 20dp gaps: Top summary card ("138 mg/dL - Normal" + >=72dp "SESLİ DİNLE" button), Giant Primary Button "SESLE VERİ GİR (Dokun & Konuş)", Secondary >=72dp Button "BUTONLA GİR (Yedek Yöntem)", and 3 extra-wide bottom tabs.
-2. "Tremor-Güvenli Veri Girişi": Giant >= 72dp "KONUŞARAK GİR" button at top, plus fallback preset chips ("90", "120", "145", "180") and huge "- 5" / "+ 5" stepper buttons (NO sliders). Giant "KAYDET VE ONAYLA" button at bottom.
-3. "Geçmiş (Motor Mod)": Card list with large >= 72dp "Sesli Dinle" buttons separated by wide margins.
+Create ALL 5 screens (do not skip "Ayarlar"):
+1. "Ana Ekran (Motor Mod — Ses Odaklı)":
+   - Uncluttered vertical stack with >= 20dp gaps:
+   - Compact top card: "138 mg/dL - Normal" + >=72dp "SESLİ DİNLE" button.
+   - CENTER HERO FOCUS: Extra-large >= 96dp circular/wide Voice Hub button: "DOKUN VE KONUŞ (Eller Serbest Kayıt)".
+   - Secondary >= 72dp fallback button below: "Büyük Butonlarla Gir (Yedek)".
+   - Bottom bar: 3 extra-wide >= 72dp tabs (Ana Sayfa, Sesli Giriş, Ayarlar/Profil).
+2. "Sesli Giriş (Motor Mod Asistan)":
+   - Do NOT crowd with keypad boxes! 80% of screen is hands-free Voice Assistant (waveform + transcribed speech + parsed chips) with just two giant >= 72dp well-spaced buttons ("ONAYLA" and "TEKRAR SÖYLE") and a bottom >= 72dp fallback button "Büyük Tuşlarla Gir".
+3. "Geçmiş (Motor Mod)": Card list with large >= 72dp "Sesli Dinle" buttons separated by wide 20dp margins.
 4. "Kullanıcı Profili (Motor Mod)": Separate screen with large well-spaced cards and single-tap mode switcher.
-5. "Ayarlar (Motor Mod)": Separate screen using giant full-width ON/OFF toggle cards (>= 72dp each, 20dp gap).
+5. "Ayarlar (Motor Mod)" (MUST INCLUDE): Separate screen using giant full-width ON/OFF toggle cards (>= 72dp each, 20dp gap).
 ```
 
 ---
 
 ### Prompt 6 — Renk Körlüğü Modu (Okabe-Ito Paleti, Desen Kodlama & Ses Odaklı)
 ```text
-Design the "Renk Körlüğü Modu" screen set for "GlikoSes" in Turkish, strictly using the Okabe-Ito (2008) colorblind-safe palette and WCAG 1.4.1 (NO red/green reliance!). Use pure #FFFFFF background, #0072B2 (Blue + Checkmark icon) for Normal/Safe, #E69F00 (Orange + Upward Triangle + dotted pattern) for High (>180), and #D55E00 (Vermilion + Warning Diamond + diagonal /// hatch pattern) for Low (<70). Zero emojis. Keep the same calm voice-first hierarchy (Method 1: Voice, Method 2: Manual/Photo).
+Design the "Renk Körlüğü Modu" screen set for "GlikoSes" in Turkish, strictly using the Okabe-Ito (2008) colorblind-safe palette and WCAG 1.4.1 (NO red/green reliance!). Use pure #FFFFFF background, #0072B2 (Blue + Checkmark icon) for Normal/Safe, #E69F00 (Orange + Upward Triangle + dotted pattern) for High (>180), and #D55E00 (Vermilion + Warning Diamond + diagonal /// hatch pattern) for Low (<70). Zero emojis. Keep the EXACT same VOICE-FIRST hierarchy as Standart Mod.
 
-Create 6 screens:
-1. "Ana Ekran (Renk Körlüğü)": Clean card showing "138 mg/dL" with blue #0072B2 border + solid Checkmark icon + "HEDEF ARALIKTA" + "Sesli Dinle". Chart uses solid/dashed lines and hatched/dotted bands. Primary prominent button: "Sesle Kaydet" (#0072B2), with smaller fallback buttons below: "Yazıyla Gir" and "Tabak Fotoğrafı".
-2. "Mini Renk Görme Testi (Ayarlar/Kurulum)": Clean Okabe-Ito contrast verification screen allowing user to select/test Deuteranopi, Protanopi, or Tritanopi profile.
-3. "Veri Girişi & Sonuç (Renk Körlüğü)": Voice-first top capture card + clean fallback manual form where every validation status pairs Okabe-Ito color + geometric icon + clear text label.
-4. "Geçmiş & Özet (Renk Körlüğü)": Log rows clearly marked with geometric shape badges (Circle/Check = Normal, Up-Triangle = Yüksek, Diamond = Düşük) + "Özeti Dinle".
+Create ALL 6 screens (do not skip "Ayarlar"):
+1. "Ana Ekran (Renk Körlüğü — Ses Odaklı)":
+   - Compact top card: "138 mg/dL" with blue #0072B2 border + solid Checkmark icon + "HEDEF ARALIKTA" + "Sesli Dinle" button + minimal solid/dashed trend chart.
+   - CENTER HERO FOCUS: Large circular acoustic microphone hub (#0072B2 with crisp white mic icon and soundwaves): "Konuşmak İçin Dokunun".
+   - Bottom subtle fallback links: "Yazıyla Gir" | "Tabak Fotoğrafı".
+2. "Sesli Giriş (Renk Körlüğü Asistan)":
+   - Do NOT show a manual form! 80% Voice Assistant canvas (live waveform, speech bubble, 3 Okabe-Ito icon+color parsed pills, "Onayla ve Kaydet" + "Tekrar Söyle"), and one small bottom link: "Konuşamıyorsanız: Manuel Formu Aç".
+3. "Mini Renk Görme Testi": Clean Okabe-Ito contrast verification screen allowing user to select/test Deuteranopi, Protanopi, or Tritanopi profile.
+4. "Geçmiş & Özet (Renk Körlüğü)": Log rows marked with geometric shape badges (Check = Normal, Up-Triangle = Yüksek, Diamond = Düşük) + "Özeti Sesli Dinle".
 5. "Kullanıcı Profili (Renk Körlüğü)": Separate screen showing active color vision profile (e.g., "Deuteranopi Profili Aktif") and user details.
-6. "Ayarlar (Renk Körlüğü)": Separate screen to switch Deuteranopi / Protanopi / Tritanopi palettes, toggle chart hatch patterns ("Grafiklerde Tarama Deseni"), voice speed, and switch modes.
+6. "Ayarlar (Renk Körlüğü)" (MUST INCLUDE): Separate screen to switch Deuteranopi / Protanopi / Tritanopi palettes, toggle chart hatch patterns ("Grafiklerde Tarama Deseni"), voice speed, and switch modes.
 ```
 
 ---
