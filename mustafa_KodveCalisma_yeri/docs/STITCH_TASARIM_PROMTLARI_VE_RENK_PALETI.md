@@ -60,7 +60,10 @@
 
 ### Ortak Tasarım Kuralı (Her Promptun Başında Geçerli)
 Tüm ekranlar **Türkçe**, temiz Medikal UI tipografisi (`Inter` / `Roboto`), sıfır emoji, sade kartlar ve yumuşak mikro-animasyonlarla tasarlanır.
-- **GlikoSes Ses-Öncelikli Hiyerarşi:** Uygulamanın **1. (birincil) yöntemi sesle veri girişi ve sesli dinlemedir**. Özellikle **Ana Ekran** ve **Veri Girişi** karmaşadan uzak tutulur: merkezde/en önde temiz bir **"Sesle Söyle / Dinle"** birincil aksiyonu yer alır; sessiz ortamda veya ses kullanmak istemeyen kullanıcılar için **2. (ikincil) yöntem** olarak sade **"Yazıyla Gir"** ve **"Tabak Fotoğrafı"** seçenekleri sunulur. Her mod kendi bilimsel erişilebilirlik standardına göre şekillenir.
+- **GlikoSes Ses-Öncelikli Hiyerarşi:** Uygulamanın **1. (birincil) yöntemi sesle veri girişi ve sesli dinlemedir**. Özellikle **Ana Ekran** ve **Veri Girişi** karmaşadan uzak tutulur: merkezde/en önde temiz bir **"Sesle Söyle / Dinle"** birincil aksiyonu yer alır; sessiz ortamda veya ses kullanmak istemeyen kullanıcılar için **2. (ikincil) yöntem** olarak sade **"Yazıyla Gir"**, **"Tabak Fotoğrafı"** ve **"Yemek Kitabı (KH Rehberi)"** seçenekleri sunulur. Her mod kendi bilimsel erişilebilirlik standardına göre şekillenir.
+- **Profil & Yemek Kitabı Kuralı:**
+  - **Kullanıcı Profili:** Kullanıcının girdiği son şeker, öğün ve egzersiz özetlerini/alışkanlıklarını ve kişisel hedef aralığını profilinde saklar.
+  - **Yemek Kitabı (KH Rehberi):** Türk mutfağı yemeklerinin (örn. mercimek çorbası, bulgur pilavı, elma) ve kullanıcının kendi sık yediği öğünlerin karbonhidrat değerlerini sesle dinleyip tek dokunuşla seçebileceği sade bir rehberdir (SQLite `yemek_kitabi` tablosuyla beslenir).
 
 ---
 
@@ -101,9 +104,10 @@ Create ALL 6 screens (do not skip "Ayarlar"):
    - Do NOT show a multi-field manual form! Keep 80% of the screen as a clean Voice Assistant canvas: large live audio waveform, transcribed speech bubble ("Şekerim 145, 60 g karbonhidrat yedim"), 3 clean parsed result pills (Glikoz: 145 mg/dL, KH: 60 g, Egzersiz: Yok), and "Onayla ve Kaydet" + "Tekrar Söyle" buttons.
    - At the very bottom, one small subtle link: "Konuşamıyorsanız: Manuel Formu Aç".
 3. "Tabak Fotoğrafı (KH Prototipi)": Clean camera viewfinder frame with framing guide and bottom result card showing estimated range "45 - 55 g Karbonhidrat" + "Sesle Onayla / Kaydet".
-4. "Geçmiş & Eğilim Özeti": Daily/Weekly summary stats (Ortalama, Hipo/Hiper sayısı) with a prominent "Özeti Sesli Dinle" button, clean chronological log list, and "Raporu Dışa Aktar (PDF/CSV)".
-5. "Kullanıcı Profili": Separate profile screen with user info, target range settings, paired caregiver code, and accessibility mode switcher.
-6. "Ayarlar" (MUST INCLUDE): Separate settings screen opened from the top-right gear icon: Bildirim Eşikleri (<70 / >180 mg/dL), Sesli Asistan Hızı & Ses Tonu, Otomatik Sesli Okuma toggle, Tema (Açık/Koyu), Erişilebilirlik Modu Değiştir, and Veri Gizliliği.
+4. "Yemek Kitabı (KH Rehberi)" (MUST INCLUDE): Clean searchable & voice-readable Turkish Food & Carbohydrate Book screen (e.g. Mercimek Çorbası: 22g, 1 Dilim Ekmek: 15g, Elma: 18g) + "Sık Yediklerim" tab + "Yeni Yemek Ekle" + tap any meal to add directly to today's log.
+5. "Geçmiş & Eğilim Özeti": Daily/Weekly summary stats (Ortalama, Hipo/Hiper sayısı) with a prominent "Özeti Sesli Dinle" button, clean chronological log list, and "Raporu Dışa Aktar (PDF/CSV)".
+6. "Kullanıcı Profili": Separate profile screen storing user info, personal glucose/meal/exercise summary & habits, target range settings, paired caregiver code, and accessibility mode switcher.
+7. "Ayarlar" (MUST INCLUDE): Separate settings screen opened from the top-right gear icon: Bildirim Eşikleri (<70 / >180 mg/dL), Sesli Asistan Hızı & Ses Tonu, Otomatik Sesli Okuma toggle, Tema (Açık/Koyu), Erişilebilirlik Modu Değiştir, and Veri Gizliliği.
 ```
 
 ---
