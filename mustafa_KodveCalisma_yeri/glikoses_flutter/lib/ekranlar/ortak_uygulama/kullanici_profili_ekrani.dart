@@ -161,6 +161,30 @@ class KullaniciProfiliEkrani extends StatelessWidget {
                                 subtitle: const Text('Canlı takip erişimi açık'),
                                 trailing: TextButton(
                                   onPressed: () async {
+                                    final onay = await showDialog<bool>(
+                                      context: context,
+                                      builder: (ctx) => AlertDialog(
+                                        title: const Text(
+                                          'Takipçiyi Çıkarmak İstiyor musunuz?',
+                                        ),
+                                        content: Text(
+                                          '${t.adSoyad} (${t.rol}) artık canlı glikoz verilerinizi göremeyecek. Emin misiniz?',
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.of(ctx).pop(false),
+                                            child: const Text('Vazgeç'),
+                                          ),
+                                          ElevatedButton(
+                                            onPressed: () =>
+                                                Navigator.of(ctx).pop(true),
+                                            child: const Text('Evet, Çıkar'),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                    if (onay != true) return;
                                     await durum.takipciErisiminiKaldir(
                                       t.takipciId,
                                     );
