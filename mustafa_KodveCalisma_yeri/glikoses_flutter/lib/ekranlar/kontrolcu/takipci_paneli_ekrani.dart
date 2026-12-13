@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 
 import '../../bilesenler/durum_rozeti.dart';
 import '../../bilesenler/glikoz_egilim_grafigi.dart';
+import '../../cekirdek/rotalar/uygulama_rotalari.dart';
 import '../../durum/uygulama_durumu.dart';
+import '../giris_kurulum/giris_ekrani.dart';
 import '../../modeller/erisebilirlik_modu.dart';
 import '../../modeller/glikoz_kaydi.dart';
 import '../../servisler/bulut_takip_servisi.dart';
@@ -34,8 +36,13 @@ class TakipciPaneliEkrani extends StatelessWidget {
             tooltip: 'Bağlantıyı Kaldır',
             icon: const Icon(Icons.logout),
             onPressed: () {
+              final sadeceTakipci = durum.profil.kullaniciId == 0;
               durum.takipciModundanCik();
-              Navigator.of(context).pop();
+              if (sadeceTakipci) {
+                UygulamaRotalari.kokOlarakGit(context, const GirisEkrani());
+              } else {
+                Navigator.of(context).pop();
+              }
             },
           ),
         ],
@@ -70,8 +77,16 @@ class TakipciPaneliEkrani extends StatelessWidget {
                     const SizedBox(height: 20),
                     ElevatedButton(
                       onPressed: () {
+                        final sadeceTakipci = durum.profil.kullaniciId == 0;
                         durum.takipciModundanCik();
-                        Navigator.of(context).pop();
+                        if (sadeceTakipci) {
+                          UygulamaRotalari.kokOlarakGit(
+                            context,
+                            const GirisEkrani(),
+                          );
+                        } else {
+                          Navigator.of(context).pop();
+                        }
                       },
                       child: const Text('Çıkış Yap'),
                     ),

@@ -892,6 +892,9 @@ class UygulamaDurumu extends ChangeNotifier {
   void takipciModundanCik() {
     _takipciModuMu = false;
     _takipEdilenHasta = null;
+    if (_profil.kullaniciId == 0) {
+      _girisYapildiMi = false;
+    }
     notifyListeners();
   }
 
