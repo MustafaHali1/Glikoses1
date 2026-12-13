@@ -111,21 +111,58 @@ class AyarlarEkrani extends StatelessWidget {
                     .toList(),
               ),
             ),
+            ListTile(
+              title: const Text('Alarm Sesi / Müzik Seçimi'),
+              subtitle: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: const [
+                  ('alarm', 'Varsayılan Alarm'),
+                  ('zil', 'Telefon Zil Sesi'),
+                  ('bildirim', 'Bildirim Melodisi'),
+                  ('titresim', 'Sadece Titreşim'),
+                ]
+                    .map(
+                      (secenek) => ChoiceChip(
+                        label: Text(secenek.$2),
+                        selected: p.alarmSesiTipi == secenek.$1,
+                        onSelected: (_) => durum.alarmAyarlariniGuncelle(
+                          alarmSesiTipi: secenek.$1,
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: OutlinedButton.icon(
-                onPressed: () async {
-                  await durum.testAlarmiCal();
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('5 saniye sonra test alarmı çalacak!'),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        durum.testAlarmiCal();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('5 saniye sonra test alarmı çalacak!'),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.alarm_on_outlined),
+                      label: const Text('5 sn Test Alarmı'),
+                    ),
+                  ),
+                  if (durum.alarmCaliniyorMu) ...[
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () => durum.alarmiSustur(),
+                        icon: const Icon(Icons.alarm_off_outlined),
+                        label: const Text('Alarmı Sustur'),
                       ),
-                    );
-                  }
-                },
-                icon: const Icon(Icons.alarm_on_outlined),
-                label: const Text('5 Saniye Sonra Test Alarmı Çal'),
+                    ),
+                  ],
+                ],
               ),
             ),
           ],

@@ -35,6 +35,7 @@ class UygulamaDurumu extends ChangeNotifier {
   bool _yukleniyor = true;
   bool _girisYapildiMi = false;
   bool _takipciModuMu = false;
+  bool _alarmCaliniyorMu = false;
   TakipEdilenHastaOzeti? _takipEdilenHasta;
   String _sonSesAltYazisi = '';
   RenkTestSonucu? _sonRenkTesti;
@@ -45,6 +46,7 @@ class UygulamaDurumu extends ChangeNotifier {
   bool get yukleniyor => _yukleniyor;
   bool get girisYapildiMi => _girisYapildiMi;
   bool get takipciModuMu => _takipciModuMu;
+  bool get alarmCaliniyorMu => _alarmCaliniyorMu;
   TakipEdilenHastaOzeti? get takipEdilenHasta => _takipEdilenHasta;
   String get sonSesAltYazisi => _sonSesAltYazisi;
   RenkTestSonucu? get sonRenkTesti => _sonRenkTesti;
@@ -82,6 +84,7 @@ class UygulamaDurumu extends ChangeNotifier {
     final gunlukHedef = prefs.getInt('gunluk_olcum_hedefi') ?? 4;
     final hatirlatmaAktif = prefs.getBool('hatirlatma_aktif') ?? true;
     final hatirlatmaSaat = prefs.getInt('hatirlatma_araligi_saat') ?? 4;
+    final alarmSesiTipi = prefs.getString('alarm_sesi_tipi') ?? 'alarm';
     final insulinKullaniyor = prefs.getBool('insulin_kullaniyor') ?? true;
 
     final aktifId = prefs.getInt('aktif_kullanici_id');
@@ -102,6 +105,7 @@ class UygulamaDurumu extends ChangeNotifier {
         gunlukOlcumHedefi: gunlukHedef,
         hatirlatmaAktif: hatirlatmaAktif,
         hatirlatmaAraligiSaat: hatirlatmaSaat,
+        alarmSesiTipi: alarmSesiTipi,
         insulinKullaniyorMu: insulinKullaniyor,
         yaziOlcegi: yaziOlcek,
         sesHizi: sesHizi,
@@ -225,21 +229,24 @@ class UygulamaDurumu extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Ayarlardan gelen alarm sıklığı, günlük limit ve aktiflik tercihlerini günceller.
+  /// Ayarlardan gelen alarm sıklığı, günlük limit, ses tipi ve aktiflik tercihlerini günceller.
   Future<void> alarmAyarlariniGuncelle({
     bool? hatirlatmaAktif,
     int? hatirlatmaAraligiSaat,
     int? gunlukOlcumHedefi,
+    String? alarmSesiTipi,
   }) async {
     _profil = _profil.kopyala(
       hatirlatmaAktif: hatirlatmaAktif,
       hatirlatmaAraligiSaat: hatirlatmaAraligiSaat,
       gunlukOlcumHedefi: gunlukOlcumHedefi,
+      alarmSesiTipi: alarmSesiTipi,
     );
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('hatirlatma_aktif', _profil.hatirlatmaAktif);
     await prefs.setInt('hatirlatma_araligi_saat', _profil.hatirlatmaAraligiSaat);
     await prefs.setInt('gunluk_olcum_hedefi', _profil.gunlukOlcumHedefi);
+    await prefs.setString('alarm_sesi_tipi', _profil.alarmSesiTipi);
     await _alarmSayaciniGuncelle();
     notifyListeners();
   }
@@ -250,11 +257,24 @@ class UygulamaDurumu extends ChangeNotifier {
       aralikSaat: _profil.hatirlatmaAraligiSaat,
       bugunkuOlcumSayisi: bugunkuOlcumSayisi(),
       gunlukMaxBildirim: _profil.gunlukOlcumHedefi,
+      alarmSesiTipi: _profil.alarmSesiTipi,
     );
   }
 
-  Future<void> testAlarmiCal() async {
-    await HatirlatmaServisi.ornek.testAlarmiGonder();
+  void testAlarmiCal() {
+    HatirlatmaServisi.ornek.testAlarmiPlanla(
+      alarmSesiTipi: _profil.alarmSesiTipi,
+      alarmBasladiginda: () {
+        _alarmCaliniyorMu = true;
+        notifyListeners();
+      },
+    );
+  }
+
+  Future<void> alarmiSustur() async {
+    await HatirlatmaServisi.ornek.alarmiSustur();
+    _alarmCaliniyorMu = false;
+    notifyListeners();
   }
 
   /// Bugün yapılan ölçüm sayısını döndürür.

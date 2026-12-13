@@ -18,6 +18,7 @@ class KullaniciProfili {
     this.gunlukOlcumHedefi = 4,
     this.hatirlatmaAktif = true,
     this.hatirlatmaAraligiSaat = 4,
+    this.alarmSesiTipi = 'alarm',
     this.insulinKullaniyorMu = true,
     this.sesHizi = 1.0,
     this.yaziOlcegi = 1.0,
@@ -42,6 +43,7 @@ class KullaniciProfili {
   final int gunlukOlcumHedefi;
   final bool hatirlatmaAktif;
   final int hatirlatmaAraligiSaat;
+  final String alarmSesiTipi;
   final bool insulinKullaniyorMu;
   final double sesHizi;
   final double yaziOlcegi;
@@ -76,6 +78,7 @@ class KullaniciProfili {
     int? gunlukOlcumHedefi,
     bool? hatirlatmaAktif,
     int? hatirlatmaAraligiSaat,
+    String? alarmSesiTipi,
     bool? insulinKullaniyorMu,
     double? sesHizi,
     double? yaziOlcegi,
@@ -98,6 +101,7 @@ class KullaniciProfili {
       gunlukOlcumHedefi: gunlukOlcumHedefi ?? this.gunlukOlcumHedefi,
       hatirlatmaAktif: hatirlatmaAktif ?? this.hatirlatmaAktif,
       hatirlatmaAraligiSaat: hatirlatmaAraligiSaat ?? this.hatirlatmaAraligiSaat,
+      alarmSesiTipi: alarmSesiTipi ?? this.alarmSesiTipi,
       insulinKullaniyorMu: insulinKullaniyorMu ?? this.insulinKullaniyorMu,
       sesHizi: sesHizi ?? this.sesHizi,
       yaziOlcegi: yaziOlcegi ?? this.yaziOlcegi,
