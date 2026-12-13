@@ -34,6 +34,7 @@ class UygulamaDurumu extends ChangeNotifier {
   bool _yukleniyor = true;
   bool _girisYapildiMi = false;
   bool _takipciModuMu = false;
+  String? _takipEdilenKod;
   String _sonSesAltYazisi = '';
   RenkTestSonucu? _sonRenkTesti;
 
@@ -273,6 +274,7 @@ class UygulamaDurumu extends ChangeNotifier {
       _profil.eslestirmeKodu,
     );
     if (gecerli) {
+      _takipEdilenKod = kod.trim();
       _takipciModuMu = true;
       _girisYapildiMi = true;
       notifyListeners();
@@ -282,6 +284,7 @@ class UygulamaDurumu extends ChangeNotifier {
 
   void takipciModundanCik() {
     _takipciModuMu = false;
+    _takipEdilenKod = null;
     notifyListeners();
   }
 
@@ -361,7 +364,9 @@ class UygulamaDurumu extends ChangeNotifier {
 
   /// Takipçi ekranı için 6 haneli kod üzerinden canlı Firestore akışı döndürür.
   Stream<List<GlikozKaydi>> takipciCanliAkisi() {
-    return BulutTakipServisi.ornek.canliOlcumAkisi(_profil.eslestirmeKodu);
+    return BulutTakipServisi.ornek.canliOlcumAkisi(
+      _takipEdilenKod ?? _profil.eslestirmeKodu,
+    );
   }
 
   Future<void> verileriSifirla() async {

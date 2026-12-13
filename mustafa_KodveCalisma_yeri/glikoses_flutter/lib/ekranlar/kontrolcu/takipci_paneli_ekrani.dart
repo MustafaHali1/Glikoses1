@@ -5,11 +5,13 @@ import '../../bilesenler/durum_rozeti.dart';
 import '../../bilesenler/glikoz_egilim_grafigi.dart';
 import '../../durum/uygulama_durumu.dart';
 import '../../modeller/erisebilirlik_modu.dart';
+import '../../modeller/glikoz_kaydi.dart';
 
 /// Doktor veya Hasta Yakını için salt-okunur canlı hasta takip paneli.
 ///
-/// Hastanın son glikozunu, 30 dakikalık %95 güven aralıklı tahminini,
-/// kritik `<70 / >180` uyarı zaman çizelgesini ve CSV rapor dışa aktarımını sunar.
+/// Firebase Firestore `StreamBuilder` ile hastanın 6 haneli eşleştirme
+/// koduna gelen ölçümleri gerçek zamanlı dinler; bulutta henüz veri yoksa
+/// yerel kayıtlarla önizleme sunar.
 class TakipciPaneliEkrani extends StatelessWidget {
   const TakipciPaneliEkrani({
     super.key,
@@ -22,8 +24,6 @@ class TakipciPaneliEkrani extends StatelessWidget {
   Widget build(BuildContext context) {
     final durum = context.watch<UygulamaDurumu>();
     final r = durum.renkler;
-    final son = durum.sonKayit;
-    final ist = durum.istatistikOzeti();
 
     return Scaffold(
       appBar: AppBar(
@@ -39,106 +39,133 @@ class TakipciPaneliEkrani extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: r.birincil.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: r.birincil),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.cloud_done_outlined, color: r.birincil),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    '${durum.profil.adSoyad} (${durum.profil.diyabetTipi}) • Salt Okunur Takip',
-                    style: TextStyle(
-                      color: r.birincil,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+      body: StreamBuilder<List<GlikozKaydi>>(
+        stream: durum.takipciCanliAkisi(),
+        builder: (context, snapshot) {
+          final bulutListe = snapshot.data ?? const <GlikozKaydi>[];
+          final gosterilecek = bulutListe.isNotEmpty ? bulutListe : durum.kayitlar;
+          final son = gosterilecek.isNotEmpty ? gosterilecek.first : null;
+
+          var toplam = 0.0;
+          var hedefte = 0;
+          var hipo = 0;
+          var hiper = 0;
+          for (final k in gosterilecek) {
+            toplam += k.glikozMgDl;
+            if (k.glikozMgDl < durum.profil.hedefAlt) {
+              hipo++;
+            } else if (k.glikozMgDl > durum.profil.hedefUst) {
+              hiper++;
+            } else {
+              hedefte++;
+            }
+          }
+          final ort = gosterilecek.isEmpty ? 0 : (toplam / gosterilecek.length).round();
+          final tir = gosterilecek.isEmpty ? 0 : ((hedefte / gosterilecek.length) * 100).round();
+
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: r.birincil.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: r.birincil),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (son != null)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          '${son.glikozMgDl.round()} mg/dL',
-                          style: Theme.of(context).textTheme.headlineMedium,
+                    Icon(Icons.cloud_done_outlined, color: r.birincil),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '${durum.profil.adSoyad} (${durum.profil.diyabetTipi}) • '
+                        '${bulutListe.isNotEmpty ? 'Canlı Firestore' : 'Salt Okunur Takip'}',
+                        style: TextStyle(
+                          color: r.birincil,
+                          fontWeight: FontWeight.w700,
                         ),
-                        DurumRozeti(glikozMgDl: son.glikozMgDl, renkler: r),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '30 dk tahmin: ${son.tahmin30Dk.round()} mg/dL '
-                      '([${son.altSinir95.round()} - ${son.ustSinir95.round()}])',
-                    ),
-                    const SizedBox(height: 12),
-                    GlikozEgilimGrafigi(
-                      kayitlar: durum.kayitlar,
-                      renkler: r,
-                      mod: ErisebilirlikModu.standart,
+                      ),
                     ),
                   ],
                 ),
               ),
-            ),
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _OzetSayac(baslik: 'Ortalama', deger: '${ist['ortalama']} mg/dL'),
-                  _OzetSayac(baslik: 'Hedefte (TIR)', deger: '%${ist['tir']}'),
-                  _OzetSayac(baslik: 'Hipo / Hiper', deger: '${ist['hipo']} / ${ist['hiper']}'),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Kritik Uyarılar & Zaman Çizelgesi',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          ...durum.kayitlar.map(
-            (k) => Card(
-              margin: const EdgeInsets.only(bottom: 8),
-              child: ListTile(
-                title: Text('${k.glikozMgDl.round()} mg/dL — ${k.durumEtiketi}'),
-                subtitle: Text(
-                  'KH: ${k.karbonhidratG.round()}g • Egzersiz: ${k.egzersizDk.round()} dk',
+              const SizedBox(height: 16),
+              if (son != null)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '${son.glikozMgDl.round()} mg/dL',
+                              style: Theme.of(context).textTheme.headlineMedium,
+                            ),
+                            DurumRozeti(glikozMgDl: son.glikozMgDl, renkler: r),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          '30 dk tahmin: ${son.tahmin30Dk.round()} mg/dL '
+                          '([${son.altSinir95.round()} - ${son.ustSinir95.round()}])',
+                        ),
+                        const SizedBox(height: 12),
+                        GlikozEgilimGrafigi(
+                          kayitlar: gosterilecek,
+                          renkler: r,
+                          mod: ErisebilirlikModu.standart,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                trailing: DurumRozeti(glikozMgDl: k.glikozMgDl, renkler: r),
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      _OzetSayac(baslik: 'Ortalama', deger: '$ort mg/dL'),
+                      _OzetSayac(baslik: 'Hedefte (TIR)', deger: '%$tir'),
+                      _OzetSayac(baslik: 'Hipo / Hiper', deger: '$hipo / $hiper'),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton.icon(
-            onPressed: () async {
-              await durum.csvDosyasiniPaylas();
-            },
-            icon: const Icon(Icons.share_rounded),
-            label: const Text('CSV Tablosu İndir / Paylaş'),
-          ),
-        ],
+              const SizedBox(height: 12),
+              Text(
+                'Kritik Uyarılar & Zaman Çizelgesi',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              ...gosterilecek.map(
+                (k) => Card(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    title: Text('${k.glikozMgDl.round()} mg/dL — ${k.durumEtiketi}'),
+                    subtitle: Text(
+                      'KH: ${k.karbonhidratG.round()}g • Egzersiz: ${k.egzersizDk.round()} dk',
+                    ),
+                    trailing: DurumRozeti(glikozMgDl: k.glikozMgDl, renkler: r),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton.icon(
+                onPressed: () async {
+                  await durum.csvDosyasiniPaylas();
+                },
+                icon: const Icon(Icons.share_rounded),
+                label: const Text('CSV Tablosu İndir / Paylaş'),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
