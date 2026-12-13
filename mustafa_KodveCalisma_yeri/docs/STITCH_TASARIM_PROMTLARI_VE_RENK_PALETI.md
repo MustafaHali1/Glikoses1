@@ -207,7 +207,20 @@ Create 4 minimalist OLED-black (#000000) screens:
    - Center: A large, calm animated glowing amber-gold (#F59E0B) acoustic voice orb/waveform ("Sizi dinliyorum...").
    - Bottom: Single calm high-contrast caption line ("Örnek: Şekerim 145, 60 g yedim veya Mercimek çorbası kaç karbonhidrat?").
 2. "Sesli Kamera Kadrajı (Tabak)": Full-screen camera preview with subtle amber framing reticle and a single clear bottom status bar ("Tabak ortalandı — Sesli onay bekleniyor").
-3. "Sesli Onay / Özet / Yemek Kitabı Sorgusu": Minimalist OLED black screen with centered audio waveform animation and huge single-tap "ONAYLA" / "TEKRAR SÖYLE" split bottom half for effortless blind touch (handles glucose logs, summaries, and voice Food Book queries).
-4. "Ayarlar & Kullanıcı Profili (Görme Engelli Modu)": Opened ONLY from the top-right gear icon. Clean linear vertical list (TalkBack-friendly, 1 item per row): Kullanıcı Profili & Son Ölçüm Özeti, 6 Haneli Yakın Eşleştirme Kodu, Sesli Asistan Hızı (Yavaş / Normal / Hızlı), Fiziksel Ses Tuşuyla Başlatma (Açık/Kapalı), Mod Değiştir (Acil Durum Çıkışı).
+3. "Sesli Onay / Özet / Yemek Kitabı Sorgusu (Butonsuz)": Minimalist OLED black screen with centered amber audio waveform animation and calm spoken prompt text ONLY ("145 mg/dL ve 60 g karbonhidrat kaydedilsin mi? — 'Evet' deyin veya ekrana çift dokunun"). NO visual Onayla/Tekrar Söyle buttons!
+4. "Ayarlar & Kullanıcı Profili (Görme Engelli Modu)": Opened ONLY from the top-right gear icon (for caregiver/initial setup or TalkBack). Clean linear vertical list: Kullanıcı Profili & Son Ölçüm Özeti, 6 Haneli Yakın Eşleştirme Kodu, Sesli Asistan Hızı (Yavaş / Normal / Hızlı), Fiziksel Ses Tuşuyla Başlatma (Açık/Kapalı), Mod Değiştir (Acil Durum Çıkışı).
+```
+
+---
+
+### Prompt 8 — Kontrolcü / Takipçi Paneli (Doktor & Hasta Yakını — Gerçek Zamanlı Firestore Takip)
+```text
+Design the "Kontrolcü / Takipçi Paneli" (Caregiver & Doctor Read-Only Dashboard) screen set for "GlikoSes" in Turkish. Clean, professional clinical UI (#F8FAFC background, #FFFFFF cards, #0F4C81 primary blue, #0D9488 normal, #D97706 high, #DC2626 low). Zero emojis, only crisp vector icons.
+
+Create ALL 4 screens:
+1. "Takipçi Eşleştirme (6 Haneli Kod Girişi)": Clean card asking for the patient's 6-digit Pairing Code ("482 915"), caregiver role selector (Hasta Yakını / Doktor), and "Canlı Takibi Başlat" button.
+2. "Takipçi Ana Ekranı (Canlı Hasta Özeti)": Top banner showing paired patient ("Zeynep Kaya — Tip 1 Diyabet • Canlı Senkronize"). Hero card with latest glucose "138 mg/dL", "Hedef Aralıkta", 30-min AI prediction + %95 confidence band ("30 dk tahmin: 145 ± 15 mg/dL"), smooth 24h glucose chart, and latest logged meal/exercise summary. Clear read-only badge ("Salt Okunur Takip").
+3. "Kritik Uyarılar & Zaman Çizelgesi": Chronological log of patient's glucose entries, meal carbs, exercise, and highlighted <70 mg/dL / >180 mg/dL risk alerts with timestamps.
+4. "Klinik Raporlama & Dışa Aktarım": Summary statistics (Ortalama, Hedef Aralıkta Kalma % TIR, Hipo/Hiper sayısı) with clean "PDF Raporu İndir", "CSV Tablosu İndir", and "Bağlantıyı Kaldır" buttons.
 ```
 
