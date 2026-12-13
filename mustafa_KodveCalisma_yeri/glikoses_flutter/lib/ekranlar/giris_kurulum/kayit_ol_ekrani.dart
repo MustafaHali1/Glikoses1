@@ -37,6 +37,7 @@ class _KayitOlEkraniState extends State<KayitOlEkrani> {
               ? 'GlikoSes Kullanıcısı'
               : _adKontrol.text.trim(),
           diyabetTipi: _diyabetTipi,
+          yeniHesapMi: true,
         );
     if (!mounted) return;
     Navigator.of(context).pushReplacement(

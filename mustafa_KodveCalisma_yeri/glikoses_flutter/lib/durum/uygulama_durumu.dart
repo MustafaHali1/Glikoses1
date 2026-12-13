@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
@@ -34,7 +35,7 @@ class UygulamaDurumu extends ChangeNotifier {
   bool _yukleniyor = true;
   bool _girisYapildiMi = false;
   bool _takipciModuMu = false;
-  String? _takipEdilenKod;
+  TakipEdilenHastaOzeti? _takipEdilenHasta;
   String _sonSesAltYazisi = '';
   RenkTestSonucu? _sonRenkTesti;
 
@@ -44,6 +45,7 @@ class UygulamaDurumu extends ChangeNotifier {
   bool get yukleniyor => _yukleniyor;
   bool get girisYapildiMi => _girisYapildiMi;
   bool get takipciModuMu => _takipciModuMu;
+  TakipEdilenHastaOzeti? get takipEdilenHasta => _takipEdilenHasta;
   String get sonSesAltYazisi => _sonSesAltYazisi;
   RenkTestSonucu? get sonRenkTesti => _sonRenkTesti;
 
@@ -73,6 +75,11 @@ class UygulamaDurumu extends ChangeNotifier {
     final renkKodu = prefs.getString('renk_profili');
     final ad = prefs.getString('ad_soyad');
     final tip = prefs.getString('diyabet_tipi');
+    var kod = prefs.getString('eslestirme_kodu');
+    if (kod == null || kod.length != 6) {
+      kod = _benzersizKodUret();
+      await prefs.setString('eslestirme_kodu', kod);
+    }
     final yaziOlcek = prefs.getDouble('yazi_olcegi') ?? 1.0;
     final sesHizi = prefs.getDouble('ses_hizi') ?? 1.0;
     final tarama = prefs.getBool('tarama_deseni') ?? true;
@@ -82,6 +89,7 @@ class UygulamaDurumu extends ChangeNotifier {
     _profil = _profil.kopyala(
       adSoyad: ad ?? _profil.adSoyad,
       diyabetTipi: tip ?? _profil.diyabetTipi,
+      eslestirmeKodu: kod,
       aktifMod: ErisebilirlikModu.koddanBul(modKodu),
       renkProfili: RenkKorluguProfili.koddanBul(renkKodu),
       yaziOlcegi: yaziOlcek,
@@ -97,26 +105,43 @@ class UygulamaDurumu extends ChangeNotifier {
     notifyListeners();
   }
 
+  static String _benzersizKodUret() {
+    final rng = Random.secure();
+    return (100000 + rng.nextInt(900000)).toString();
+  }
+
   /// Kullanıcı girişini veya yeni kaydını tamamlar.
+  /// Yeni hesap oluşturulurken hastaya özel benzersiz 6 haneli kod üretir
+  /// ve profili Firestore'a senkronize eder.
   Future<void> girisTamamla({
     String? adSoyad,
     String? diyabetTipi,
     double? hedefAlt,
     double? hedefUst,
+    bool yeniHesapMi = false,
   }) async {
+    final prefs = await SharedPreferences.getInstance();
+    var kod = prefs.getString('eslestirme_kodu') ?? _profil.eslestirmeKodu;
+    if (yeniHesapMi || kod.isEmpty) {
+      kod = _benzersizKodUret();
+      await prefs.setString('eslestirme_kodu', kod);
+    }
+
     _profil = _profil.kopyala(
       adSoyad: adSoyad,
       diyabetTipi: diyabetTipi,
       hedefAlt: hedefAlt,
       hedefUst: hedefUst,
+      eslestirmeKodu: kod,
     );
     _girisYapildiMi = true;
     _takipciModuMu = false;
+    _takipEdilenHasta = null;
 
-    final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('giris_yapildi', true);
     await prefs.setString('ad_soyad', _profil.adSoyad);
     await prefs.setString('diyabet_tipi', _profil.diyabetTipi);
+    await BulutTakipServisi.ornek.profiliSenkronizeEt(_profil);
     notifyListeners();
   }
 
@@ -124,7 +149,7 @@ class UygulamaDurumu extends ChangeNotifier {
   Future<void> cikisYap() async {
     _girisYapildiMi = false;
     _takipciModuMu = false;
-    _takipEdilenKod = null;
+    _takipEdilenHasta = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('giris_yapildi', false);
     notifyListeners();
@@ -277,24 +302,23 @@ class UygulamaDurumu extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Takipçi (doktor/yakın) eşleştirme kodunu doğrular ve kontrolcü paneline geçirir.
+  /// Takipçi (doktor/yakın) eşleştirme kodunu yalnızca Firestore'dan doğrular
+  /// ve o hastanın izole verisiyle takipçi paneline geçirir.
   Future<bool> takipciOlarakBaglan(String kod) async {
-    final gecerli = await BulutTakipServisi.ornek.koduDogrula(
-      kod,
-      _profil.eslestirmeKodu,
-    );
-    if (gecerli) {
-      _takipEdilenKod = kod.trim();
+    final hasta = await BulutTakipServisi.ornek.hastaProfiliniGetir(kod);
+    if (hasta != null) {
+      _takipEdilenHasta = hasta;
       _takipciModuMu = true;
       _girisYapildiMi = true;
       notifyListeners();
+      return true;
     }
-    return gecerli;
+    return false;
   }
 
   void takipciModundanCik() {
     _takipciModuMu = false;
-    _takipEdilenKod = null;
+    _takipEdilenHasta = null;
     notifyListeners();
   }
 
@@ -375,7 +399,7 @@ class UygulamaDurumu extends ChangeNotifier {
   /// Takipçi ekranı için 6 haneli kod üzerinden canlı Firestore akışı döndürür.
   Stream<List<GlikozKaydi>> takipciCanliAkisi() {
     return BulutTakipServisi.ornek.canliOlcumAkisi(
-      _takipEdilenKod ?? _profil.eslestirmeKodu,
+      _takipEdilenHasta?.eslestirmeKodu ?? _profil.eslestirmeKodu,
     );
   }
 

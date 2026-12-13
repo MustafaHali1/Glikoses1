@@ -15,8 +15,9 @@ class TakipciEslestirmeEkrani extends StatefulWidget {
 }
 
 class _TakipciEslestirmeEkraniState extends State<TakipciEslestirmeEkrani> {
-  final _kodKontrol = TextEditingController(text: '482915');
+  final _kodKontrol = TextEditingController();
   String _rol = 'Hasta Yakını';
+  bool _yukleniyor = false;
 
   @override
   void dispose() {
@@ -25,15 +26,17 @@ class _TakipciEslestirmeEkraniState extends State<TakipciEslestirmeEkrani> {
   }
 
   Future<void> _baglan() async {
+    setState(() => _yukleniyor = true);
     final durum = context.read<UygulamaDurumu>();
     final basarili = await durum.takipciOlarakBaglan(_kodKontrol.text);
     if (!mounted) return;
+    setState(() => _yukleniyor = false);
 
     if (!basarili) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        const SnackBar(
           content: Text(
-            'Kod eşleşmedi. Hasta profilindeki 6 haneli kodu (${durum.profil.eslestirmeKodu}) girin.',
+            'Bu 6 haneli kod ile eşleşen hasta bulunamadı. Hastanızın profilindeki kodu kontrol edin.',
           ),
         ),
       );
@@ -104,9 +107,9 @@ class _TakipciEslestirmeEkraniState extends State<TakipciEslestirmeEkrani> {
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
-              onPressed: _baglan,
+              onPressed: _yukleniyor ? null : _baglan,
               icon: const Icon(Icons.link_rounded),
-              label: const Text('Canlı Takibi Başlat'),
+              label: Text(_yukleniyor ? 'Doğrulanıyor...' : 'Canlı Takibi Başlat'),
             ),
           ],
         ),

@@ -42,9 +42,19 @@ class TakipciPaneliEkrani extends StatelessWidget {
       body: StreamBuilder<List<GlikozKaydi>>(
         stream: durum.takipciCanliAkisi(),
         builder: (context, snapshot) {
+          final takipHasta = durum.takipEdilenHasta;
+          final kendiOnizlemesiMi = takipHasta == null ||
+              takipHasta.eslestirmeKodu == durum.profil.eslestirmeKodu;
           final bulutListe = snapshot.data ?? const <GlikozKaydi>[];
-          final gosterilecek = bulutListe.isNotEmpty ? bulutListe : durum.kayitlar;
+          final gosterilecek = bulutListe.isNotEmpty
+              ? bulutListe
+              : (kendiOnizlemesiMi ? durum.kayitlar : const <GlikozKaydi>[]);
           final son = gosterilecek.isNotEmpty ? gosterilecek.first : null;
+
+          final gosterilenAd = takipHasta?.adSoyad ?? durum.profil.adSoyad;
+          final gosterilenTip = takipHasta?.diyabetTipi ?? durum.profil.diyabetTipi;
+          final hedefAlt = takipHasta?.hedefAlt ?? durum.profil.hedefAlt;
+          final hedefUst = takipHasta?.hedefUst ?? durum.profil.hedefUst;
 
           var toplam = 0.0;
           var hedefte = 0;
@@ -52,9 +62,9 @@ class TakipciPaneliEkrani extends StatelessWidget {
           var hiper = 0;
           for (final k in gosterilecek) {
             toplam += k.glikozMgDl;
-            if (k.glikozMgDl < durum.profil.hedefAlt) {
+            if (k.glikozMgDl < hedefAlt) {
               hipo++;
-            } else if (k.glikozMgDl > durum.profil.hedefUst) {
+            } else if (k.glikozMgDl > hedefUst) {
               hiper++;
             } else {
               hedefte++;
@@ -79,7 +89,7 @@ class TakipciPaneliEkrani extends StatelessWidget {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        '${durum.profil.adSoyad} (${durum.profil.diyabetTipi}) • '
+                        '$gosterilenAd ($gosterilenTip) • '
                         '${bulutListe.isNotEmpty ? 'Canlı Firestore' : 'Salt Okunur Takip'}',
                         style: TextStyle(
                           color: r.birincil,
@@ -90,6 +100,18 @@ class TakipciPaneliEkrani extends StatelessWidget {
                   ],
                 ),
               ),
+              if (gosterilecek.isEmpty) ...[
+                const SizedBox(height: 16),
+                const Card(
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Text(
+                      'Bu hastaya ait henüz buluta senkronize edilmiş glikoz ölçümü yok. '
+                      'Hasta yeni bir ölçüm girdiğinde burada anında görünecektir.',
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               if (son != null)
                 Card(
