@@ -28,6 +28,12 @@ class SesAsistaniServisi {
   /// Ekranda alt yazı olarak gösterilen son okunan metin.
   String sonOkunanMetin = '';
 
+  /// Mikrofon / STT başlatılamadığında kullanıcıya gösterilecek son hata.
+  String sonHata = '';
+
+  void Function(String hata)? _aktifHataGeriCagrisi;
+  void Function()? _aktifDurumBittiGeriCagrisi;
+
   /// Mikrofonun o anda aktif dinlemede olup olmadığı.
   bool get dinliyor => _dinliyor;
 
@@ -125,23 +131,34 @@ class SesAsistaniServisi {
   Future<bool> mikrofonuHazirla({
     void Function(String hata)? onHata,
   }) async {
+    if (onHata != null) _aktifHataGeriCagrisi = onHata;
     if (_sttHazir) return true;
     try {
       _sttHazir = await _stt.initialize(
         onError: (SpeechRecognitionError e) {
           _dinliyor = false;
-          onHata?.call(e.errorMsg);
+          sonHata = e.errorMsg;
+          _aktifHataGeriCagrisi?.call(e.errorMsg);
         },
         onStatus: (String durum) {
           if (durum == 'done' || durum == 'notListening') {
             _dinliyor = false;
+            _aktifDurumBittiGeriCagrisi?.call();
           }
         },
       );
+      if (!_sttHazir) {
+        sonHata =
+            'Mikrofon izni verilmedi veya cihazda Google Ses Tanıma servisi etkin değil.';
+        _aktifHataGeriCagrisi?.call(sonHata);
+      }
       return _sttHazir;
     } on MissingPluginException {
+      sonHata = 'Ses tanıma eklentisi bu ortamda kullanılamıyor.';
       return false;
-    } catch (_) {
+    } catch (e) {
+      sonHata = 'Mikrofon başlatma hatası: $e';
+      _aktifHataGeriCagrisi?.call(sonHata);
       return false;
     }
   }
@@ -154,9 +171,13 @@ class SesAsistaniServisi {
     required void Function(String metin) onKismiSonuc,
     required void Function(String metin) onKesinSonuc,
     void Function(String hata)? onHata,
-    Duration dinlemeSuresi = const Duration(seconds: 15),
-    Duration duraklamaSuresi = const Duration(seconds: 3),
+    void Function()? onDurdu,
+    Duration dinlemeSuresi = const Duration(seconds: 20),
+    Duration duraklamaSuresi = const Duration(seconds: 4),
   }) async {
+    sonHata = '';
+    _aktifHataGeriCagrisi = onHata;
+    _aktifDurumBittiGeriCagrisi = onDurdu;
     await konusmayiDurdur();
     final hazir = await mikrofonuHazirla(onHata: onHata);
     if (!hazir) return false;

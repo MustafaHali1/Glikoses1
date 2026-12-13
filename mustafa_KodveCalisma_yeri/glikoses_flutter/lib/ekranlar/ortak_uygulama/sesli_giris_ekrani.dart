@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../cekirdek/ses/turkce_ses_ayristirici.dart';
 import '../../durum/uygulama_durumu.dart';
 import '../../modeller/erisebilirlik_modu.dart';
+import '../../servisler/ses_asistani_servisi.dart';
 
 /// %90 Ses Odaklı veri girişi ekranı.
 ///
@@ -26,18 +27,16 @@ class SesliGirisEkrani extends StatefulWidget {
 }
 
 class _SesliGirisEkraniState extends State<SesliGirisEkrani> {
-  final _cumleKontrol = TextEditingController(
-    text: 'Şekerim 145, 60 gram karbonhidrat yedim, 20 dakika yürüdüm',
-  );
+  final _cumleKontrol = TextEditingController();
   SesAyristirmaSonucu? _sonuc;
   bool _dinleniyor = false;
   bool _isleniyor = false;
   String _asistanYaniti = '';
+  String _mikrofonHatasi = '';
 
   @override
   void initState() {
     super.initState();
-    _sonuc = TurkceSesAyristirici.ayristir(_cumleKontrol.text);
     if (widget.baslangictaManuelAc) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _manuelFormAc());
     }
@@ -53,11 +52,22 @@ class _SesliGirisEkraniState extends State<SesliGirisEkrani> {
     final durum = context.read<UygulamaDurumu>();
     if (_dinleniyor) {
       await durum.mikrofonDinlemeyiDurdur();
-      if (mounted) setState(() => _dinleniyor = false);
+      if (mounted) {
+        setState(() => _dinleniyor = false);
+        if (_cumleKontrol.text.trim().isNotEmpty) {
+          await _akilliAsistanaGonder(_cumleKontrol.text);
+        }
+      }
       return;
     }
 
-    setState(() => _dinleniyor = true);
+    setState(() {
+      _dinleniyor = true;
+      _mikrofonHatasi = '';
+      _cumleKontrol.clear();
+      _sonuc = null;
+    });
+
     final basladi = await durum.mikrofonDinlemeyiBaslat(
       onKismiSonuc: (metin) {
         if (!mounted) return;
@@ -75,14 +85,26 @@ class _SesliGirisEkraniState extends State<SesliGirisEkrani> {
         });
         await _akilliAsistanaGonder(metin);
       },
-      onHata: (_) {
-        if (mounted) setState(() => _dinleniyor = false);
+      onHata: (hata) {
+        if (!mounted) return;
+        setState(() {
+          _dinleniyor = false;
+          _mikrofonHatasi = 'Mikrofon hatası: $hata';
+        });
       },
     );
 
     if (!basladi && mounted) {
-      setState(() => _dinleniyor = false);
-      await _akilliAsistanaGonder(_cumleKontrol.text);
+      final hata = SesAsistaniServisi.ornek.sonHata.isNotEmpty
+          ? SesAsistaniServisi.ornek.sonHata
+          : 'Mikrofon izni veya ses tanıma servisi başlatılamadı.';
+      setState(() {
+        _dinleniyor = false;
+        _mikrofonHatasi = hata;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(hata)),
+      );
     }
   }
 
@@ -272,9 +294,27 @@ class _SesliGirisEkraniState extends State<SesliGirisEkrani> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    _dinleniyor ? 'Dinleniyor...' : 'Mikrofona dokunun ve söyleyin',
+                    _dinleniyor
+                        ? 'Sizi dinliyorum, konuşabilirsiniz...'
+                        : 'Konuşmak için mikrofona dokunun',
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    onPressed: _dinlemeyiTetikle,
+                    icon: Icon(_dinleniyor ? Icons.stop_rounded : Icons.mic),
+                    label: Text(
+                      _dinleniyor ? 'Dinlemeyi Durdur' : 'Mikrofonu Başlat (Konuş)',
+                    ),
+                  ),
+                  if (_mikrofonHatasi.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      _mikrofonHatasi,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: r.dusukDurum, fontSize: 13),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   TextField(
                     controller: _cumleKontrol,
@@ -282,7 +322,8 @@ class _SesliGirisEkraniState extends State<SesliGirisEkrani> {
                     onChanged: (v) =>
                         setState(() => _sonuc = TurkceSesAyristirici.ayristir(v)),
                     decoration: const InputDecoration(
-                      labelText: 'Algılanan Sesli İfade',
+                      labelText: 'Algılanan Sesli İfade (veya yazın)',
+                      hintText: 'Örn: Şekerim 145, iki tabak mercimek çorbası yedim',
                       border: OutlineInputBorder(),
                     ),
                   ),
