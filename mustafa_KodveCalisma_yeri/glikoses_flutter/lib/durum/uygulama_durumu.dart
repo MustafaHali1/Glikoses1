@@ -575,11 +575,17 @@ class UygulamaDurumu extends ChangeNotifier {
 
     final oncekiKayit = _kayitlar.isNotEmpty ? _kayitlar.first : null;
     await _db.glikozKaydiEkle(taslak);
-    await BulutTakipServisi.ornek.kaydiSenkronizeEt(
-      profil: _profil,
-      kayit: taslak,
+    // Bulut senkronizasyonu çevrimdışıyken sesli yanıtı geciktirmesin diye arka planda çalışır.
+    unawaited(
+      BulutTakipServisi.ornek
+          .kaydiSenkronizeEt(profil: _profil, kayit: taslak)
+          .timeout(const Duration(seconds: 3), onTimeout: () => false),
     );
-    await BulutTakipServisi.ornek.bekleyenBildirimleriSenkronizeEt();
+    unawaited(
+      BulutTakipServisi.ornek
+          .bekleyenBildirimleriSenkronizeEt()
+          .timeout(const Duration(seconds: 3), onTimeout: () {}),
+    );
     _kayitlar = await _db.glikozKayitlariniGetir(_profil.kullaniciId);
     await _alarmSayaciniGuncelle();
 
@@ -630,9 +636,9 @@ class UygulamaDurumu extends ChangeNotifier {
   /// İnternet varken Gemini API, internet yokken öğrenen yerel motorla
   /// kullanıcı cümlesini çözer, eylemi uygular ve yanıtı seslendirir.
   Future<SesliEylemSonucu> akilliSesliKomutIsle(String cumle) async {
-    final takipciler = await BulutTakipServisi.ornek.aktifTakipcileriGetir(
-      _profil.eslestirmeKodu,
-    );
+    final takipciler = await BulutTakipServisi.ornek
+        .aktifTakipcileriGetir(_profil.eslestirmeKodu)
+        .timeout(const Duration(milliseconds: 450), onTimeout: () => const []);
     final sinir = DateTime.now().subtract(const Duration(hours: 24));
     final son24Saat = _kayitlar.where((k) {
       final t = DateTime.tryParse(k.tarihIso);
@@ -757,7 +763,8 @@ class UygulamaDurumu extends ChangeNotifier {
                 ? 'Sesli öğün: ${sonuc.yemekAdi}'
                 : 'Sesli kayıt: $cumle',
           );
-          if (sonuc.geminiIleCozuldu && sonuc.yanitMetni.trim().isNotEmpty) {
+          if (sonuc.yanitMetni.trim().isNotEmpty &&
+              (sonuc.geminiIleCozuldu || !_profil.otomatikSesliOkuma)) {
             await sesliOku(sonuc.yanitMetni);
           }
           return sonuc;

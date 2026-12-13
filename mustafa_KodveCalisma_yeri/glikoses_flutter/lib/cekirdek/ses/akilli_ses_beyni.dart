@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import '../../modeller/yemek_ogesi.dart';
 import '../../servisler/gemini_ses_servisi.dart';
 import '../../veritabani/veritabani_yardimcisi.dart';
@@ -158,9 +160,18 @@ class AkilliSesBeyni {
       }
     }
 
-    // 1. İNTERNET VARKEN BİRİNCİL YOL: Gemini API + Yerel Öğrenme Köprüsü
+    // 1. İNTERNET VARKEN BİRİNCİL YOL: Hızlı DNS kontrolü + Gemini API
     if (cevrimeIciDene) {
-      final geminiYanit = await _gemini.cumleyiCozumle(
+      var internetVar = false;
+      try {
+        final lookup = await InternetAddress.lookup('generativelanguage.googleapis.com')
+            .timeout(const Duration(milliseconds: 450));
+        internetVar = lookup.isNotEmpty && lookup.first.rawAddress.isNotEmpty;
+      } catch (_) {
+        internetVar = false;
+      }
+      final geminiYanit = internetVar
+          ? await _gemini.cumleyiCozumle(
         kullaniciCumlesi: temiz,
         kullaniciAdi: kullaniciAdi,
         mevcutYemekAdlari: yemekKitabi.map((y) => y.ad).toList(),
@@ -171,7 +182,8 @@ class AkilliSesBeyni {
         sonKayitlarOzeti: sonKayitlarOzeti,
         oncekiAsistanSorusu: _oncekiSoru,
         sohbetGecmisi: _sohbetGecmisi,
-      );
+      )
+          : null;
 
       if (geminiYanit != null) {
         _gecmiseEkle('kullanici', temiz);
