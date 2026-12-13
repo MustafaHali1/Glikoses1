@@ -379,6 +379,16 @@ class VeritabaniYardimcisi {
     return db.insert('yemek_kitabi', yemek.haritaya());
   }
 
+  /// Yalnızca belirtilen kullanıcının tek bir ölçüm/öğün kaydını siler.
+  Future<void> glikozKaydiSil(int kayitId, int kullaniciId) async {
+    final db = await veritabani;
+    await db.delete(
+      'glikoz_kayitlari',
+      where: 'id = ? AND kullanici_id = ?',
+      whereArgs: [kayitId, kullaniciId],
+    );
+  }
+
   /// Yalnızca belirtilen kullanıcının ölçüm verilerini sıfırlar.
   Future<void> tumKayitlariTemizle(int kullaniciId) async {
     final db = await veritabani;

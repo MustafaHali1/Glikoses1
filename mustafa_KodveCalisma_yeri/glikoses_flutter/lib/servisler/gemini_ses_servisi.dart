@@ -133,6 +133,8 @@ Son 24 saatteki tüm kayıtlar (saat, şeker, yenen yemek/KH, egzersiz, not):
 ${sonKayitlarOzeti ?? 'Son 24 saatte kayıt yok'}
 Kullanıcı ne yediğini söylerse (şeker değeri söylemese bile, örn. "1 yumurta, 3 patates ve 1.5 lavaş ekmeği yedim"), "niyet": "kayit_ekle" döndür, tüm yiyeceklerin toplam karbonhidrat gramını "karbonhidratG" alanına yaz ve "yemekAdi" alanında yenenleri listele.
 Kullanıcı "sabah kahvaltıda ne yedim", "bugün öğlen ne yaptım", "en son ne yedim" gibi gün içi geçmişe dönük bir soru sorarsa yukarıdaki saatli listeden bakarak "sohbet" niyetiyle doğrudan net cevap ver.
+Kullanıcı yanlışlıkla fazla veya hatalı kayıt girdiğini söyleyip silmek isterse ("son kaydı sil", "diğerini sil", "birini sil", "geri al", "yanlışlıkla ekledim sil") ASLA yeni kayıt ekleme, "niyet": "son_kaydi_sil" döndür.
+Kullanıcı bir önceki kaydı düzeltmek isterse ("yanlış söyledim aslında 1 tane yedim", "düzelt 80 değil 90") "niyet": "son_kaydi_duzelt" döndür ve güncel değerleri yaz.
 Ton: $tonAciklamasi
 Önceki asistan sorusu: ${oncekiAsistanSorusu ?? 'yok'}.
 Yemek kitabındaki örnek yemekler: ${mevcutYemekAdlari.take(25).join(', ')}.
@@ -142,7 +144,7 @@ KESİN TIBBİ KURAL: Asla insülin dozu, ilaç değişikliği veya tıbbi tanı 
 
 Yalnızca şu JSON şemasını döndür:
 {
-  "niyet": "kayit_ekle | yemek_sor | ne_olur_simulasyon | ekran_ac | mod_degistir | koyu_tema_ayarla | alarm_kur | otomatik_bildirim_ayarla | kontrolcuye_bildir | takipci_listele | takipci_kaldir | iptal_et | sustur | oturum_kapat | ozet_sor | sohbet",
+  "niyet": "kayit_ekle | son_kaydi_sil | son_kaydi_duzelt | yemek_sor | ne_olur_simulasyon | ekran_ac | mod_degistir | koyu_tema_ayarla | alarm_kur | otomatik_bildirim_ayarla | kontrolcuye_bildir | takipci_listele | takipci_kaldir | iptal_et | sustur | oturum_kapat | ozet_sor | sohbet",
   "sekerMgDl": number veya null,
   "karbonhidratG": number veya null,
   "egzersizDk": integer veya null,

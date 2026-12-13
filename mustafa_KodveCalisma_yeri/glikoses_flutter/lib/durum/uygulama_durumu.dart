@@ -754,6 +754,46 @@ class UygulamaDurumu extends ChangeNotifier {
           );
         }
         break;
+      case 'son_kaydi_sil':
+        if (_kayitlar.isNotEmpty && _kayitlar.first.id != null) {
+          await _db.glikozKaydiSil(_kayitlar.first.id!, _profil.kullaniciId);
+          _kayitlar = await _db.glikozKayitlariniGetir(_profil.kullaniciId);
+          unawaited(_alarmSayaciniGuncelle());
+          const msg = 'Son kayıt geçmişten silindi.';
+          await sesliOku(msg);
+          notifyListeners();
+          return const SesliEylemSonucu(niyet: 'son_kaydi_sil', yanitMetni: msg);
+        } else {
+          const msg = 'Silinecek bir kayıt bulunamadı.';
+          await sesliOku(msg);
+          return const SesliEylemSonucu(niyet: 'son_kaydi_sil', yanitMetni: msg);
+        }
+      case 'son_kaydi_duzelt':
+        if (_kayitlar.isNotEmpty && _kayitlar.first.id != null) {
+          await _db.glikozKaydiSil(_kayitlar.first.id!, _profil.kullaniciId);
+          _kayitlar = await _db.glikozKayitlariniGetir(_profil.kullaniciId);
+        }
+        if (sonuc.sekerMgDl != null ||
+            sonuc.karbonhidratG != null ||
+            sonuc.egzersizDk != null) {
+          final kullanilacakSeker =
+              sonuc.sekerMgDl ?? sonKayit?.glikozMgDl ?? 120.0;
+          await yeniKayitEkle(
+            glikozMgDl: kullanilacakSeker,
+            karbonhidratG: sonuc.karbonhidratG ?? 0.0,
+            egzersizDk: (sonuc.egzersizDk ?? 0).toDouble(),
+            girisYontemi: 'sesli',
+            notMetni: sonuc.yemekAdi != null
+                ? 'Sesli öğün (düzeltme): ${sonuc.yemekAdi}'
+                : 'Sesli düzeltme: $cumle',
+          );
+          if (sonuc.yanitMetni.trim().isNotEmpty &&
+              (sonuc.geminiIleCozuldu || !_profil.otomatikSesliOkuma)) {
+            await sesliOku(sonuc.yanitMetni);
+          }
+          return sonuc;
+        }
+        break;
       case 'kayit_ekle':
         if (sonuc.sekerMgDl != null ||
             sonuc.karbonhidratG != null ||

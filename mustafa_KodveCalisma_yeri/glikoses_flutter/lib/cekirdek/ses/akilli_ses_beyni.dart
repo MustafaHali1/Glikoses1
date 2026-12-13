@@ -299,6 +299,15 @@ class AkilliSesBeyni {
       );
     }
 
+    if ((kucuk.contains('sil') && !kucuk.contains('takipçi')) ||
+        kucuk.contains('geri al') ||
+        (kucuk.contains('yanlış') && kucuk.contains('kayıt'))) {
+      return const SesliEylemSonucu(
+        niyet: 'son_kaydi_sil',
+        yanitMetni: 'Son kayıt geçmişten silindi.',
+      );
+    }
+
     if (kucuk.contains('kim') && kucuk.contains('takip')) {
       final liste = aktifTakipciAdlari.isEmpty
           ? 'Şu anda sizi takip eden kimse görünmüyor.'
