@@ -31,6 +31,7 @@ class KullaniciProfili {
     this.kritikBeklemeDakika = 15,
     this.asistanKonusmaTonu = 'samimi',
     this.asistanSesiCinsiyet = 'kadin',
+    this.ozelAlarmSaatleri = const [],
   });
 
   final int kullaniciId;
@@ -72,6 +73,9 @@ class KullaniciProfili {
 
   /// Asistan ses kişiliği: `'kadin'` (Dilvin) veya `'erkek'` (Srp).
   final String asistanSesiCinsiyet;
+
+  /// Kullanıcının elle seçtiği özel alarm saatleri (`["09:00", "13:00", ...]`).
+  final List<String> ozelAlarmSaatleri;
 
   /// Seçili sese göre aktif asistan adı.
   String get asistanAdi => asistanSesiCinsiyet == 'erkek' ? 'Srp' : 'Dilvin';
@@ -116,6 +120,7 @@ class KullaniciProfili {
     int? kritikBeklemeDakika,
     String? asistanKonusmaTonu,
     String? asistanSesiCinsiyet,
+    List<String>? ozelAlarmSaatleri,
   }) {
     return KullaniciProfili(
       kullaniciId: kullaniciId ?? this.kullaniciId,
@@ -147,6 +152,7 @@ class KullaniciProfili {
       kritikBeklemeDakika: kritikBeklemeDakika ?? this.kritikBeklemeDakika,
       asistanKonusmaTonu: asistanKonusmaTonu ?? this.asistanKonusmaTonu,
       asistanSesiCinsiyet: asistanSesiCinsiyet ?? this.asistanSesiCinsiyet,
+      ozelAlarmSaatleri: ozelAlarmSaatleri ?? this.ozelAlarmSaatleri,
     );
   }
 }

@@ -128,6 +128,7 @@ class UygulamaDurumu extends ChangeNotifier {
     final kritikBekleme = prefs.getInt('kritik_bekleme_dk') ?? 15;
     final asistanTon = prefs.getString('asistan_konusma_tonu') ?? 'samimi';
     final asistanCinsiyet = prefs.getString('asistan_ses_cinsiyeti') ?? 'kadin';
+    final ozelSaatler = prefs.getStringList('ozel_alarm_saatleri') ?? const [];
     await SesAsistaniServisi.ornek.sesCinsiyetiniAyarla(asistanCinsiyet);
     _aktifTakipciId = prefs.getString('aktif_takipci_id') ??
         'tkp_${DateTime.now().millisecondsSinceEpoch}';
@@ -163,6 +164,7 @@ class UygulamaDurumu extends ChangeNotifier {
         kritikBeklemeDakika: kritikBekleme,
         asistanKonusmaTonu: asistanTon,
         asistanSesiCinsiyet: asistanCinsiyet,
+        ozelAlarmSaatleri: ozelSaatler,
       );
       _kayitlar = await _db.glikozKayitlariniGetir(kayitli.id);
     } else {
@@ -335,7 +337,18 @@ class UygulamaDurumu extends ChangeNotifier {
       bugunkuOlcumSayisi: bugunkuOlcumSayisi(),
       gunlukMaxBildirim: _profil.gunlukOlcumHedefi,
       alarmSesiTipi: _profil.alarmSesiTipi,
+      ozelAlarmSaatleri: _profil.ozelAlarmSaatleri,
     );
+  }
+
+  /// Kullanıcının elle seçtiği özel alarm saatlerini günceller ve alarmları yeniden kurar.
+  Future<void> ozelAlarmSaatleriniGuncelle(List<String> saatler) async {
+    final temiz = saatler.toSet().toList()..sort();
+    _profil = _profil.kopyala(ozelAlarmSaatleri: temiz);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('ozel_alarm_saatleri', temiz);
+    await _alarmSayaciniGuncelle();
+    notifyListeners();
   }
 
   void testAlarmiCal() {
@@ -356,6 +369,7 @@ class UygulamaDurumu extends ChangeNotifier {
         aralikSaat: _profil.hatirlatmaAraligiSaat,
         bugunkuOlcumSayisi: bugunkuOlcumSayisi(),
         gunlukMaxBildirim: _profil.gunlukOlcumHedefi,
+        ozelAlarmSaatleri: _profil.ozelAlarmSaatleri,
       );
 
   /// Kritik değer / ani değişim otomatik yakın bildirimi ayarlarını günceller.

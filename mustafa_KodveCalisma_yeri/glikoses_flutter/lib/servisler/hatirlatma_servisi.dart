@@ -102,32 +102,88 @@ class HatirlatmaServisi {
     required int aralikSaat,
     required int bugunkuOlcumSayisi,
     required int gunlukMaxBildirim,
+    List<String> ozelAlarmSaatleri = const [],
   }) {
-    if (!hatirlatmaAktif || bugunkuOlcumSayisi >= gunlukMaxBildirim) {
-      return const [];
-    }
-    final kalan = gunlukMaxBildirim - bugunkuOlcumSayisi;
+    if (!hatirlatmaAktif) return const [];
     final simdi = DateTime.now();
+
+    if (ozelAlarmSaatleri.isNotEmpty) {
+      final liste = <DateTime>[];
+      for (final s in ozelAlarmSaatleri) {
+        final p = s.split(':');
+        if (p.length != 2) continue;
+        final saat = int.tryParse(p[0]);
+        final dk = int.tryParse(p[1]);
+        if (saat == null || dk == null) continue;
+        var aday = DateTime(simdi.year, simdi.month, simdi.day, saat, dk);
+        if (!aday.isAfter(simdi)) {
+          aday = aday.add(const Duration(days: 1));
+        }
+        liste.add(aday);
+      }
+      liste.sort();
+      return liste;
+    }
+
+    if (bugunkuOlcumSayisi >= gunlukMaxBildirim) return const [];
+    final kalan = gunlukMaxBildirim - bugunkuOlcumSayisi;
     return List<DateTime>.generate(
       kalan,
       (i) => simdi.add(Duration(hours: aralikSaat * (i + 1))),
     );
   }
 
-  /// Mevcut sayacı sıfırlar ve günlük limite ulaşılmadıysa [aralikSaat] sonrası
-  /// için zamanlanmış alarm kurar.
+  /// Mevcut sayacı sıfırlar; özel saatler varsa o saatlere günlük tekrarlı,
+  /// yoksa günlük limite ulaşılmadıysa [aralikSaat] aralıklarla alarm kurar.
   Future<void> sayaciSifirlaVeAlarmKur({
     required bool hatirlatmaAktif,
     required int aralikSaat,
     required int bugunkuOlcumSayisi,
     required int gunlukMaxBildirim,
     String alarmSesiTipi = 'alarm',
+    List<String> ozelAlarmSaatleri = const [],
   }) async {
     if (!_baslatildi) await baslat();
     if (!_baslatildi) return;
 
     await tumAlarmlariIptalEt();
-    if (!hatirlatmaAktif || bugunkuOlcumSayisi >= gunlukMaxBildirim) return;
+    if (!hatirlatmaAktif) return;
+
+    if (ozelAlarmSaatleri.isNotEmpty) {
+      final simdi = tz.TZDateTime.now(tz.local);
+      for (var i = 0; i < ozelAlarmSaatleri.length; i++) {
+        final p = ozelAlarmSaatleri[i].split(':');
+        if (p.length != 2) continue;
+        final saat = int.tryParse(p[0]);
+        final dk = int.tryParse(p[1]);
+        if (saat == null || dk == null) continue;
+        var hedef = tz.TZDateTime(
+          tz.local,
+          simdi.year,
+          simdi.month,
+          simdi.day,
+          saat,
+          dk,
+        );
+        if (!hedef.isAfter(simdi)) {
+          hedef = hedef.add(const Duration(days: 1));
+        }
+        try {
+          await _eklenti.zonedSchedule(
+            id: 200 + i,
+            title: 'GlikoSes Ölçüm Alarmı (${ozelAlarmSaatleri[i]})',
+            body: 'Planladığınız ${ozelAlarmSaatleri[i]} şeker ölçüm saati geldi.',
+            scheduledDate: hedef,
+            notificationDetails: _alarmDetaylari(alarmSesiTipi),
+            androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+            matchDateTimeComponents: DateTimeComponents.time,
+          );
+        } catch (_) {}
+      }
+      return;
+    }
+
+    if (bugunkuOlcumSayisi >= gunlukMaxBildirim) return;
 
     final kalanBildirim = gunlukMaxBildirim - bugunkuOlcumSayisi;
     final simdi = tz.TZDateTime.now(tz.local);

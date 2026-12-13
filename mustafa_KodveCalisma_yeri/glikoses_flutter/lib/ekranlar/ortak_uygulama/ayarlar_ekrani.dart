@@ -145,6 +145,58 @@ class AyarlarEkrani extends StatelessWidget {
                     .toList(),
               ),
             ),
+            ListTile(
+              title: const Text('Özel Alarm Saatleri (İsteğe Bağlı)'),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 4),
+                  Text(
+                    p.ozelAlarmSaatleri.isEmpty
+                        ? 'Seçili saat yok — otomatik ${p.hatirlatmaAraligiSaat} saat aralıkla çalar.'
+                        : 'Seçtiğiniz saatlerde her gün otomatik alarm/bildirim çalar:',
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      for (final saat in p.ozelAlarmSaatleri)
+                        InputChip(
+                          label: Text(saat),
+                          onDeleted: () {
+                            final yeni = List<String>.from(p.ozelAlarmSaatleri)
+                              ..remove(saat);
+                            durum.ozelAlarmSaatleriniGuncelle(yeni);
+                          },
+                        ),
+                      ActionChip(
+                        avatar: const Icon(Icons.add_alarm_outlined, size: 18),
+                        label: const Text('Saat Ekle'),
+                        onPressed: () async {
+                          final secilen = await showTimePicker(
+                            context: context,
+                            initialTime: const TimeOfDay(hour: 9, minute: 0),
+                          );
+                          if (secilen == null) return;
+                          final s =
+                              '${secilen.hour.toString().padLeft(2, '0')}:${secilen.minute.toString().padLeft(2, '0')}';
+                          final yeni = List<String>.from(p.ozelAlarmSaatleri)
+                            ..add(s);
+                          await durum.ozelAlarmSaatleriniGuncelle(yeni);
+                        },
+                      ),
+                      if (p.ozelAlarmSaatleri.isNotEmpty)
+                        ActionChip(
+                          label: const Text('Aralık Moduna Dön'),
+                          onPressed: () =>
+                              durum.ozelAlarmSaatleriniGuncelle(const []),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               child: Row(
