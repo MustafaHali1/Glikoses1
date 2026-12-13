@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'cekirdek/tema/uygulama_temalari.dart';
 import 'durum/uygulama_durumu.dart';
 import 'ekranlar/giris_kurulum/giris_ekrani.dart';
+import 'ekranlar/giris_kurulum/splash_ekrani.dart';
 import 'ekranlar/ortak_uygulama/ana_kabuk_ekrani.dart';
 import 'servisler/hatirlatma_servisi.dart';
 
@@ -23,17 +24,24 @@ Future<void> main() async {
 ///
 /// Tüm durum ve tema yönetimi [UygulamaDurumu] üzerinden sağlanır; ekranlar
 /// seçili erişilebilirlik moduna göre otomatik olarak güncellenir.
-class GlikoSesUygulamasi extends StatelessWidget {
+class GlikoSesUygulamasi extends StatefulWidget {
   const GlikoSesUygulamasi({super.key, this.testDurumu});
 
   final UygulamaDurumu? testDurumu;
 
   @override
+  State<GlikoSesUygulamasi> createState() => _GlikoSesUygulamasiState();
+}
+
+class _GlikoSesUygulamasiState extends State<GlikoSesUygulamasi> {
+  late bool _splashBitti = widget.testDurumu != null;
+
+  @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<UygulamaDurumu>(
       create: (_) {
-        final d = testDurumu ?? UygulamaDurumu();
-        if (testDurumu == null) {
+        final d = widget.testDurumu ?? UygulamaDurumu();
+        if (widget.testDurumu == null) {
           d.baslat();
         }
         return d;
@@ -50,9 +58,11 @@ class GlikoSesUygulamasi extends StatelessWidget {
               yaziOlcegi: p.yaziOlcegi,
               standartKoyuTema: p.standartKoyuTema,
             ),
-            home: durum.yukleniyor
-                ? const Scaffold(
-                    body: Center(child: CircularProgressIndicator()),
+            home: (!_splashBitti || durum.yukleniyor)
+                ? SplashEkrani(
+                    onTamamlandi: () {
+                      if (mounted) setState(() => _splashBitti = true);
+                    },
                   )
                 : (durum.girisYapildiMi
                     ? const AnaKabukEkrani()
