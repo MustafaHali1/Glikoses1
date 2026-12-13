@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
@@ -29,7 +28,7 @@ class UygulamaDurumu extends ChangeNotifier {
 
   final VeritabaniYardimcisi _db;
 
-  KullaniciProfili _profil = KullaniciProfili.varsayilan;
+  KullaniciProfili _profil = KullaniciProfili.bos;
   List<GlikozKaydi> _kayitlar = [];
   List<YemekOgesi> _yemekKitabi = [];
   bool _yukleniyor = true;
@@ -73,13 +72,6 @@ class UygulamaDurumu extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final modKodu = prefs.getString('aktif_mod');
     final renkKodu = prefs.getString('renk_profili');
-    final ad = prefs.getString('ad_soyad');
-    final tip = prefs.getString('diyabet_tipi');
-    var kod = prefs.getString('eslestirme_kodu');
-    if (kod == null || kod.length != 6) {
-      kod = _benzersizKodUret();
-      await prefs.setString('eslestirme_kodu', kod);
-    }
     final yaziOlcek = prefs.getDouble('yazi_olcegi') ?? 1.0;
     final sesHizi = prefs.getDouble('ses_hizi') ?? 1.0;
     final tarama = prefs.getBool('tarama_deseni') ?? true;
@@ -89,70 +81,91 @@ class UygulamaDurumu extends ChangeNotifier {
     final hatirlatmaAktif = prefs.getBool('hatirlatma_aktif') ?? true;
     final hatirlatmaSaat = prefs.getInt('hatirlatma_araligi_saat') ?? 4;
     final insulinKullaniyor = prefs.getBool('insulin_kullaniyor') ?? true;
-    _girisYapildiMi = prefs.getBool('giris_yapildi') ?? false;
 
-    _profil = _profil.kopyala(
-      adSoyad: ad ?? _profil.adSoyad,
-      diyabetTipi: tip ?? _profil.diyabetTipi,
-      eslestirmeKodu: kod,
-      aktifMod: ErisebilirlikModu.koddanBul(modKodu),
-      renkProfili: RenkKorluguProfili.koddanBul(renkKodu),
-      yasGrubu: yasGrubu,
-      gunlukOlcumHedefi: gunlukHedef,
-      hatirlatmaAktif: hatirlatmaAktif,
-      hatirlatmaAraligiSaat: hatirlatmaSaat,
-      insulinKullaniyorMu: insulinKullaniyor,
-      yaziOlcegi: yaziOlcek,
-      sesHizi: sesHizi,
-      taramaDeseniAktif: tarama,
-      otomatikSesliOkuma: otoSes,
-    );
+    final aktifId = prefs.getInt('aktif_kullanici_id');
+    final kayitli = aktifId != null ? await _db.kullaniciGetirById(aktifId) : null;
 
-    _kayitlar = await _db.glikozKayitlariniGetir();
+    if (kayitli != null) {
+      _girisYapildiMi = true;
+      _profil = _profil.kopyala(
+        kullaniciId: kayitli.id,
+        adSoyad: kayitli.adSoyad,
+        eposta: kayitli.eposta,
+        diyabetTipi: kayitli.diyabetTipi,
+        eslestirmeKodu: kayitli.eslestirmeKodu,
+        aktifMod: ErisebilirlikModu.koddanBul(modKodu),
+        renkProfili: RenkKorluguProfili.koddanBul(renkKodu),
+        yasGrubu: yasGrubu,
+        gunlukOlcumHedefi: gunlukHedef,
+        hatirlatmaAktif: hatirlatmaAktif,
+        hatirlatmaAraligiSaat: hatirlatmaSaat,
+        insulinKullaniyorMu: insulinKullaniyor,
+        yaziOlcegi: yaziOlcek,
+        sesHizi: sesHizi,
+        taramaDeseniAktif: tarama,
+        otomatikSesliOkuma: otoSes,
+      );
+      _kayitlar = await _db.glikozKayitlariniGetir(kayitli.id);
+    } else {
+      _girisYapildiMi = false;
+      _profil = KullaniciProfili.bos.kopyala(
+        aktifMod: ErisebilirlikModu.koddanBul(modKodu),
+        renkProfili: RenkKorluguProfili.koddanBul(renkKodu),
+      );
+      _kayitlar = [];
+    }
+
     _yemekKitabi = await _db.yemekKitabiniGetir();
-
     _yukleniyor = false;
     notifyListeners();
   }
 
-  static String _benzersizKodUret() {
-    final rng = Random.secure();
-    return (100000 + rng.nextInt(900000)).toString();
-  }
-
-  /// Kullanıcı girişini veya yeni kaydını tamamlar.
-  /// Yeni hesap oluşturulurken hastaya özel benzersiz 6 haneli kod üretir
-  /// ve profili Firestore'a senkronize eder.
-  Future<void> girisTamamla({
-    String? adSoyad,
-    String? diyabetTipi,
-    double? hedefAlt,
-    double? hedefUst,
-    bool yeniHesapMi = false,
-  }) async {
-    final prefs = await SharedPreferences.getInstance();
-    var kod = prefs.getString('eslestirme_kodu') ?? _profil.eslestirmeKodu;
-    if (yeniHesapMi || kod.isEmpty) {
-      kod = _benzersizKodUret();
-      await prefs.setString('eslestirme_kodu', kod);
-    }
-
+  Future<void> _oturumuYukle(KayitliKullanici k) async {
     _profil = _profil.kopyala(
-      adSoyad: adSoyad,
-      diyabetTipi: diyabetTipi,
-      hedefAlt: hedefAlt,
-      hedefUst: hedefUst,
-      eslestirmeKodu: kod,
+      kullaniciId: k.id,
+      adSoyad: k.adSoyad,
+      eposta: k.eposta,
+      diyabetTipi: k.diyabetTipi,
+      eslestirmeKodu: k.eslestirmeKodu,
     );
     _girisYapildiMi = true;
     _takipciModuMu = false;
     _takipEdilenHasta = null;
+    _kayitlar = await _db.glikozKayitlariniGetir(k.id);
 
-    await prefs.setBool('giris_yapildi', true);
-    await prefs.setString('ad_soyad', _profil.adSoyad);
-    await prefs.setString('diyabet_tipi', _profil.diyabetTipi);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('aktif_kullanici_id', k.id);
     await BulutTakipServisi.ornek.profiliSenkronizeEt(_profil);
     notifyListeners();
+  }
+
+  /// Yeni gerçek kullanıcı hesabı oluşturur (aynı e-posta varsa false döner).
+  Future<bool> yeniHesapOlustur({
+    required String adSoyad,
+    required String eposta,
+    required String sifre,
+    required String diyabetTipi,
+  }) async {
+    final kayitli = await _db.kullaniciKaydet(
+      adSoyad: adSoyad,
+      eposta: eposta,
+      sifre: sifre,
+      diyabetTipi: diyabetTipi,
+    );
+    if (kayitli == null) return false;
+    await _oturumuYukle(kayitli);
+    return true;
+  }
+
+  /// E-posta ve SHA-256 şifre doğrulaması ile kullanıcı girişi yapar.
+  Future<bool> epostaVeSifreIleGiris({
+    required String eposta,
+    required String sifre,
+  }) async {
+    final dogrulanan = await _db.kullaniciDogrula(eposta: eposta, sifre: sifre);
+    if (dogrulanan == null) return false;
+    await _oturumuYukle(dogrulanan);
+    return true;
   }
 
   /// Kullanıcı oturumunu kapatır ve giriş ekranına dönüşü sağlar.
@@ -160,8 +173,10 @@ class UygulamaDurumu extends ChangeNotifier {
     _girisYapildiMi = false;
     _takipciModuMu = false;
     _takipEdilenHasta = null;
+    _profil = KullaniciProfili.bos;
+    _kayitlar = [];
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('giris_yapildi', false);
+    await prefs.remove('aktif_kullanici_id');
     notifyListeners();
   }
 
@@ -334,6 +349,7 @@ class UygulamaDurumu extends ChangeNotifier {
     );
 
     final taslak = GlikozKaydi(
+      kullaniciId: _profil.kullaniciId,
       tarihIso: DateTime.now().toIso8601String(),
       glikozMgDl: glikozMgDl,
       karbonhidratG: karbonhidratG,
@@ -354,7 +370,7 @@ class UygulamaDurumu extends ChangeNotifier {
       profil: _profil,
       kayit: taslak,
     );
-    _kayitlar = await _db.glikozKayitlariniGetir();
+    _kayitlar = await _db.glikozKayitlariniGetir(_profil.kullaniciId);
 
     if (_profil.otomatikSesliOkuma) {
       await sesliOku(
@@ -503,7 +519,7 @@ class UygulamaDurumu extends ChangeNotifier {
   }
 
   Future<void> verileriSifirla() async {
-    await _db.tumKayitlariTemizle();
+    await _db.tumKayitlariTemizle(_profil.kullaniciId);
     _kayitlar = [];
     notifyListeners();
   }

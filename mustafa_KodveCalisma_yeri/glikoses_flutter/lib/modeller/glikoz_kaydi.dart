@@ -1,10 +1,11 @@
 /// Kullanıcının girdiği bir glikoz, öğün, egzersiz ve isteğe bağlı insülin kaydı.
 ///
-/// Tüm kayıtlar önce yerel SQLite veritabanına yazılır; internet olduğunda
-/// 6 haneli eşleştirme kodu üzerinden buluta (takipçi paneline) senkronize edilir.
+/// Tüm kayıtlar `kullaniciId` ile izole edilerek yerel SQLite veritabanına yazılır;
+/// internet olduğunda hastaya özel 6 haneli kodla buluta senkronize edilir.
 class GlikozKaydi {
   const GlikozKaydi({
     this.id,
+    this.kullaniciId = 0,
     required this.tarihIso,
     required this.glikozMgDl,
     required this.karbonhidratG,
@@ -21,6 +22,7 @@ class GlikozKaydi {
   });
 
   final int? id;
+  final int kullaniciId;
   final String tarihIso;
   final double glikozMgDl;
   final double karbonhidratG;
@@ -37,10 +39,11 @@ class GlikozKaydi {
   final String notMetni;
   final bool bulutSenkronMu;
 
-  /// SQLite satırından [GlikozKaydi] nesnesi oluşturur.
+  /// SQLite veya Firestore satırından [GlikozKaydi] nesnesi oluşturur.
   factory GlikozKaydi.haritadan(Map<String, Object?> map) {
     return GlikozKaydi(
       id: map['id'] as int?,
+      kullaniciId: (map['kullanici_id'] as int?) ?? 0,
       tarihIso: map['tarih_iso'] as String,
       glikozMgDl: (map['glikoz_mg_dl'] as num).toDouble(),
       karbonhidratG: (map['karbonhidrat_g'] as num).toDouble(),
@@ -57,10 +60,30 @@ class GlikozKaydi {
     );
   }
 
-  /// SQLite'a yazılacak sütun haritasını döndürür.
+  /// Yerel SQLite'a yazılacak sütun haritasını döndürür.
   Map<String, Object?> haritaya() {
     return {
       if (id != null) 'id': id,
+      'kullanici_id': kullaniciId,
+      'tarih_iso': tarihIso,
+      'glikoz_mg_dl': glikozMgDl,
+      'karbonhidrat_g': karbonhidratG,
+      'egzersiz_dk': egzersizDk,
+      'egzersiz_yogunlugu': egzersizYogunlugu,
+      'insulin_u': insulinU,
+      'tahmin_30dk': tahmin30Dk,
+      'alt_sinir_95': altSinir95,
+      'ust_sinir_95': ustSinir95,
+      'durum_etiketi': durumEtiketi,
+      'giris_yontemi': girisYontemi,
+      'not_metni': notMetni,
+      'bulut_senkron': bulutSenkronMu ? 1 : 0,
+    };
+  }
+
+  /// Firestore `firestore.rules` şemasıyla birebir uyumlu 13 alanı döndürür.
+  Map<String, Object?> bulutHaritasina() {
+    return {
       'tarih_iso': tarihIso,
       'glikoz_mg_dl': glikozMgDl,
       'karbonhidrat_g': karbonhidratG,

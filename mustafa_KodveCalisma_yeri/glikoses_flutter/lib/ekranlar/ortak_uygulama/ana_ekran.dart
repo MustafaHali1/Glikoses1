@@ -119,13 +119,14 @@ class AnaEkran extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '${son?.glikozMgDl.round() ?? 138} mg/dL',
+                        son != null ? '${son.glikozMgDl.round()} mg/dL' : '-- mg/dL',
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
-                      DurumRozeti(
-                        glikozMgDl: son?.glikozMgDl ?? 138,
-                        renkler: r,
-                      ),
+                      if (son != null)
+                        DurumRozeti(
+                          glikozMgDl: son.glikozMgDl,
+                          renkler: r,
+                        ),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -133,7 +134,7 @@ class AnaEkran extends StatelessWidget {
                     son != null
                         ? '30 dk tahmin: ${son.tahmin30Dk.round()} mg/dL '
                             '([${son.altSinir95.round()} - ${son.ustSinir95.round()}])'
-                        : '30 dk tahmin: 145 ± 15 mg/dL',
+                        : 'Henüz ölçüm yok. İlk ölçümünüzü sesle veya yazıyla ekleyin.',
                   ),
                   if (!motorMu) ...[
                     const SizedBox(height: 10),

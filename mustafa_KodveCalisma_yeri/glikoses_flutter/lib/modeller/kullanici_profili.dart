@@ -4,7 +4,9 @@ import 'erisebilirlik_modu.dart';
 /// ve aktif erişilebilirlik tercihlerini tutan profil modeli.
 class KullaniciProfili {
   const KullaniciProfili({
+    this.kullaniciId = 0,
     required this.adSoyad,
+    this.eposta = '',
     required this.diyabetTipi,
     required this.hedefAlt,
     required this.hedefUst,
@@ -23,12 +25,14 @@ class KullaniciProfili {
     this.sesTusuylaBaslat = true,
   });
 
+  final int kullaniciId;
   final String adSoyad;
+  final String eposta;
   final String diyabetTipi;
   final double hedefAlt;
   final double hedefUst;
 
-  /// Takipçi (doktor/yakın) cihazının canlı takip için gireceği 6 haneli kod.
+  /// Takipçi (doktor/yakın) cihazının canlı takip için gireceği benzersiz 6 haneli kod.
   final String eslestirmeKodu;
   final ErisebilirlikModu aktifMod;
   final RenkKorluguProfili renkProfili;
@@ -43,18 +47,22 @@ class KullaniciProfili {
   final bool taramaDeseniAktif;
   final bool sesTusuylaBaslat;
 
-  static const KullaniciProfili varsayilan = KullaniciProfili(
-    adSoyad: 'Zeynep Kaya',
+  static const KullaniciProfili bos = KullaniciProfili(
+    kullaniciId: 0,
+    adSoyad: '',
+    eposta: '',
     diyabetTipi: 'Tip 1 Diyabet',
     hedefAlt: 70.0,
     hedefUst: 180.0,
-    eslestirmeKodu: '482915',
+    eslestirmeKodu: '',
     aktifMod: ErisebilirlikModu.standart,
     renkProfili: RenkKorluguProfili.deuteranopi,
   );
 
   KullaniciProfili kopyala({
+    int? kullaniciId,
     String? adSoyad,
+    String? eposta,
     String? diyabetTipi,
     double? hedefAlt,
     double? hedefUst,
@@ -73,7 +81,9 @@ class KullaniciProfili {
     bool? sesTusuylaBaslat,
   }) {
     return KullaniciProfili(
+      kullaniciId: kullaniciId ?? this.kullaniciId,
       adSoyad: adSoyad ?? this.adSoyad,
+      eposta: eposta ?? this.eposta,
       diyabetTipi: diyabetTipi ?? this.diyabetTipi,
       hedefAlt: hedefAlt ?? this.hedefAlt,
       hedefUst: hedefUst ?? this.hedefUst,

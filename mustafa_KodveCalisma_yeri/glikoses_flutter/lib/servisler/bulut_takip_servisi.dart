@@ -74,7 +74,7 @@ class BulutTakipServisi {
           .collection('hastalar')
           .doc(kod)
           .collection('olcumler')
-          .add(kayit.haritaya());
+          .add(kayit.bulutHaritasina());
       return true;
     } catch (_) {
       return false;

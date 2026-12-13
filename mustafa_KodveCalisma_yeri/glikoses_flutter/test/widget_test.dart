@@ -65,13 +65,37 @@ void main() {
     expect(r.egzersizDk, 20);
   });
 
-  test('SQLite veritabanı yemek kitabı ve glikoz kaydı okuma/yazma yapar', () async {
+  test('SQLite kullanıcı kimlik doğrulaması ve veri izolasyonu çalışır', () async {
     final db = await VeritabaniYardimcisi.bellekIciTestVeritabaniAc();
     final yemekler = await VeritabaniYardimcisi.ornek.yemekKitabiniGetir();
     expect(yemekler.length, greaterThanOrEqualTo(5));
 
+    final sarp = await VeritabaniYardimcisi.ornek.kullaniciKaydet(
+      adSoyad: 'Sarp Demir',
+      eposta: 'sarp@ornek.com',
+      sifre: 'sifre123',
+      diyabetTipi: 'Tip 1 Diyabet',
+    );
+    final ayse = await VeritabaniYardimcisi.ornek.kullaniciKaydet(
+      adSoyad: 'Ayşe Yılmaz',
+      eposta: 'ayse@ornek.com',
+      sifre: 'ayse456',
+      diyabetTipi: 'Tip 2 Diyabet',
+    );
+    expect(sarp, isNotNull);
+    expect(ayse, isNotNull);
+    expect(sarp!.eslestirmeKodu, isNot(ayse!.eslestirmeKodu));
+
+    // Yanlış şifreyle giriş reddedilmeli
+    final yanlis = await VeritabaniYardimcisi.ornek.kullaniciDogrula(
+      eposta: 'sarp@ornek.com',
+      sifre: 'yanlis_sifre',
+    );
+    expect(yanlis, isNull);
+
     await VeritabaniYardimcisi.ornek.glikozKaydiEkle(
       GlikozKaydi(
+        kullaniciId: sarp.id,
         tarihIso: DateTime.now().toIso8601String(),
         glikozMgDl: 142,
         karbonhidratG: 45,
@@ -85,8 +109,11 @@ void main() {
         girisYontemi: 'ses',
       ),
     );
-    final kayitlar = await VeritabaniYardimcisi.ornek.glikozKayitlariniGetir();
-    expect(kayitlar.first.glikozMgDl, 142);
+    final sarpKayitlari = await VeritabaniYardimcisi.ornek.glikozKayitlariniGetir(sarp.id);
+    final ayseKayitlari = await VeritabaniYardimcisi.ornek.glikozKayitlariniGetir(ayse.id);
+    expect(sarpKayitlari.length, 1);
+    expect(sarpKayitlari.first.glikozMgDl, 142);
+    expect(ayseKayitlari, isEmpty);
     await db.close();
   });
 
@@ -97,6 +124,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('GlikoSes'), findsOneWidget);
-    expect(find.text('Giriş Yap ve Mod Seç'), findsOneWidget);
+    expect(find.text('Giriş Yap'), findsOneWidget);
   });
 }

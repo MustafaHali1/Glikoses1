@@ -49,10 +49,11 @@ class KullaniciProfiliEkrani extends StatelessWidget {
                 child: const Icon(Icons.person_outline),
               ),
               title: Text(
-                p.adSoyad,
+                p.adSoyad.isEmpty ? 'Hesap' : p.adSoyad,
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               subtitle: Text(
+                '${p.eposta.isNotEmpty ? '${p.eposta}\n' : ''}'
                 '${p.diyabetTipi} (${p.yasGrubu}) • Hedef: ${p.hedefAlt.round()}-${p.hedefUst.round()} mg/dL • Günde ${p.gunlukOlcumHedefi} Ölçüm',
               ),
             ),
@@ -95,7 +96,9 @@ class KullaniciProfiliEkrani extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '${p.eslestirmeKodu.substring(0, 3)} ${p.eslestirmeKodu.substring(3)}',
+                        p.eslestirmeKodu.length == 6
+                            ? '${p.eslestirmeKodu.substring(0, 3)} ${p.eslestirmeKodu.substring(3)}'
+                            : '------',
                         style: TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.w800,

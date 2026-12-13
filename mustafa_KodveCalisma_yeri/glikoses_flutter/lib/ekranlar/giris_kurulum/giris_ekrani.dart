@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../cekirdek/rotalar/uygulama_rotalari.dart';
 import '../../durum/uygulama_durumu.dart';
 import '../kontrolcu/takipci_eslestirme_ekrani.dart';
+import '../ortak_uygulama/ana_kabuk_ekrani.dart';
 import 'kayit_ol_ekrani.dart';
-import 'mod_secimi_ekrani.dart';
 
-/// GlikoSes uygulamasının temiz ve erişilebilir giriş ekranı.
+/// GlikoSes uygulamasının gerçek kimlik doğrulamalı giriş ekranı.
 ///
-/// Hasta girişinin yanı sıra "Kayıt Ol" ve 6 haneli eşleştirme koduyla
-/// açılan "Kontrolcü / Yakın Girişi" akışlarına yönlendirir.
+/// Sahte/demo hesap içermez; yalnızca `kullanicilar` tablosunda SHA-256
+/// şifre özeti doğrulanan gerçek kullanıcıların oturumunu açar.
 class GirisEkrani extends StatefulWidget {
   const GirisEkrani({super.key});
 
@@ -18,8 +19,9 @@ class GirisEkrani extends StatefulWidget {
 }
 
 class _GirisEkraniState extends State<GirisEkrani> {
-  final _epostaKontrol = TextEditingController(text: 'zeynep@glikoses.app');
-  final _sifreKontrol = TextEditingController(text: '123456');
+  final _epostaKontrol = TextEditingController();
+  final _sifreKontrol = TextEditingController();
+  bool _yukleniyor = false;
 
   @override
   void dispose() {
@@ -29,12 +31,35 @@ class _GirisEkraniState extends State<GirisEkrani> {
   }
 
   Future<void> _girisYap() async {
-    final durum = context.read<UygulamaDurumu>();
-    await durum.girisTamamla();
+    final eposta = _epostaKontrol.text.trim();
+    final sifre = _sifreKontrol.text;
+    if (eposta.isEmpty || sifre.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Lütfen e-posta ve şifrenizi girin.')),
+      );
+      return;
+    }
+
+    setState(() => _yukleniyor = true);
+    final basarili = await context.read<UygulamaDurumu>().epostaVeSifreIleGiris(
+          eposta: eposta,
+          sifre: sifre,
+        );
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const ModSecimiEkrani()),
-    );
+    setState(() => _yukleniyor = false);
+
+    if (!basarili) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'E-posta veya şifre hatalı. Hesabınız yoksa lütfen Kayıt Olun.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    await UygulamaRotalari.kokOlarakGit(context, const AnaKabukEkrani());
   }
 
   @override
@@ -76,9 +101,11 @@ class _GirisEkraniState extends State<GirisEkrani> {
               const SizedBox(height: 28),
               TextField(
                 controller: _epostaKontrol,
+                keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
-                  labelText: 'E-posta veya Telefon',
-                  prefixIcon: Icon(Icons.person_outline),
+                  labelText: 'E-posta Adresi',
+                  hintText: 'ornek@eposta.com',
+                  prefixIcon: Icon(Icons.email_outlined),
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -94,16 +121,14 @@ class _GirisEkraniState extends State<GirisEkrani> {
               ),
               const SizedBox(height: 20),
               ElevatedButton.icon(
-                onPressed: _girisYap,
+                onPressed: _yukleniyor ? null : _girisYap,
                 icon: const Icon(Icons.login),
-                label: const Text('Giriş Yap ve Mod Seç'),
+                label: Text(_yukleniyor ? 'Doğrulanıyor...' : 'Giriş Yap'),
               ),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const KayitOlEkrani()),
-                  );
+                  UygulamaRotalari.git(context, const KayitOlEkrani());
                 },
                 icon: const Icon(Icons.person_add_outlined),
                 label: const Text('Yeni Hesap Oluştur (Kayıt Ol)'),
@@ -113,11 +138,7 @@ class _GirisEkraniState extends State<GirisEkrani> {
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const TakipciEslestirmeEkrani(),
-                    ),
-                  );
+                  UygulamaRotalari.git(context, const TakipciEslestirmeEkrani());
                 },
                 icon: const Icon(Icons.monitor_heart_outlined),
                 label: const Text('Kontrolcü / Doktor & Yakın Girişi'),

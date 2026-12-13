@@ -1,13 +1,35 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
 import '../modeller/glikoz_kaydi.dart';
 import '../modeller/yemek_ogesi.dart';
 
+/// SQLite'tan dönen doğrulanmış kullanıcı hesabı kaydı.
+class KayitliKullanici {
+  const KayitliKullanici({
+    required this.id,
+    required this.adSoyad,
+    required this.eposta,
+    required this.diyabetTipi,
+    required this.eslestirmeKodu,
+  });
+
+  final int id;
+  final String adSoyad;
+  final String eposta;
+  final String diyabetTipi;
+  final String eslestirmeKodu;
+}
+
 /// GlikoSes uygulamasının yerel SQLite (`sqflite`) veritabanı yöneticisi.
 ///
 /// Tablolar:
-/// - `glikoz_kayitlari`: Tüm glikoz, öğün, egzersiz, insülin kayıtları ve tahminler.
+/// - `kullanicilar`: Gerçek kullanıcı hesapları (SHA-256 şifre hash'i + benzersiz 6 haneli kod).
+/// - `glikoz_kayitlari`: `kullanici_id` ile izole edilmiş glikoz/öğün/egzersiz kayıtları.
 /// - `yemek_kitabi`: Hazır Türk mutfağı KH rehberi ve kullanıcının sık yediği öğünler.
 class VeritabaniYardimcisi {
   VeritabaniYardimcisi._();
@@ -15,14 +37,20 @@ class VeritabaniYardimcisi {
   static final VeritabaniYardimcisi ornek = VeritabaniYardimcisi._();
   static Database? _veritabani;
 
-  /// Açık veritabanı bağlantısını döndürür; gerekirse ilk kurulumu yapar.
+  /// Açık veritabanı bağlantısını döndürür; gerekirse ilk kurulumu veya şema yükseltmesini yapar.
   Future<Database> get veritabani async {
     if (_veritabani != null) return _veritabani!;
-    final yol = p.join(await getDatabasesPath(), 'glikoses_yerel.db');
+    final yol = p.join(await getDatabasesPath(), 'glikoses_yerel_v2.db');
     _veritabani = await openDatabase(
       yol,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async => tablolariOlustur(db),
+      onUpgrade: (db, oldVersion, newVersion) async {
+        await db.execute('DROP TABLE IF EXISTS glikoz_kayitlari');
+        await db.execute('DROP TABLE IF EXISTS yemek_kitabi');
+        await db.execute('DROP TABLE IF EXISTS kullanicilar');
+        await tablolariOlustur(db);
+      },
     );
     return _veritabani!;
   }
@@ -31,18 +59,41 @@ class VeritabaniYardimcisi {
   static Future<Database> bellekIciTestVeritabaniAc() async {
     final db = await openDatabase(
       inMemoryDatabasePath,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async => tablolariOlustur(db),
     );
     _veritabani = db;
     return db;
   }
 
-  /// Veritabanı tablolarını ve başlangıç verilerini (Türkçe Yemek Kitabı + örnek kayıtlar) oluşturur.
+  /// Şifreyi SHA-256 ile tek yönlü özetler (hiçbir yerde açık metin şifre tutulmaz).
+  static String sifreOzetle(String sifre) {
+    final bytes = utf8.encode('glikoses_tuz_$sifre');
+    return sha256.convert(bytes).toString();
+  }
+
+  static String _benzersiz6HaneUret() {
+    final rng = Random.secure();
+    return (100000 + rng.nextInt(900000)).toString();
+  }
+
+  /// Veritabanı tablolarını oluşturur (sahte kullanıcı veya sahte ölçüm EKLEMEZ).
   static Future<void> tablolariOlustur(Database db) async {
+    await db.execute('''
+      CREATE TABLE kullanicilar (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ad_soyad TEXT NOT NULL,
+        eposta TEXT NOT NULL UNIQUE,
+        sifre_hash TEXT NOT NULL,
+        diyabet_tipi TEXT NOT NULL,
+        eslestirme_kodu TEXT NOT NULL
+      )
+    ''');
+
     await db.execute('''
       CREATE TABLE glikoz_kayitlari (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kullanici_id INTEGER NOT NULL,
         tarih_iso TEXT NOT NULL,
         glikoz_mg_dl REAL NOT NULL,
         karbonhidrat_g REAL NOT NULL,
@@ -70,7 +121,7 @@ class VeritabaniYardimcisi {
       )
     ''');
 
-    // Türk mutfağı başlangıç Yemek Kitabı verileri
+    // Türk mutfağı genel karbonhidrat rehberi (kişisel veri değildir)
     const baslangicYemekleri = [
       YemekOgesi(
         ad: 'Mercimek Çorbası',
@@ -125,59 +176,82 @@ class VeritabaniYardimcisi {
     for (final yemek in baslangicYemekleri) {
       await db.insert('yemek_kitabi', yemek.haritaya());
     }
+  }
 
-    // Başlangıç örnek ölçümleri (ekranların ilk açılışta dolu ve anlamlı görünmesi için)
-    final simdi = DateTime.now();
-    final ornekKayitlar = [
-      GlikozKaydi(
-        tarihIso: simdi.subtract(const Duration(hours: 6)).toIso8601String(),
-        glikozMgDl: 64,
-        karbonhidratG: 15,
-        egzersizDk: 15,
-        egzersizYogunlugu: 'hafif',
-        insulinU: 0,
-        tahmin30Dk: 82,
-        altSinir95: 67,
-        ustSinir95: 97,
-        durumEtiketi: 'Düşük Riski (<70)',
-        girisYontemi: 'ses',
-        notMetni: 'Sabah açlık ölçümü',
-        bulutSenkronMu: true,
-      ),
-      GlikozKaydi(
-        tarihIso: simdi.subtract(const Duration(hours: 3)).toIso8601String(),
-        glikozMgDl: 196,
-        karbonhidratG: 45,
-        egzersizDk: 0,
-        egzersizYogunlugu: 'orta',
-        insulinU: 4,
-        tahmin30Dk: 184,
-        altSinir95: 166,
-        ustSinir95: 202,
-        durumEtiketi: 'Yüksek (>180)',
-        girisYontemi: 'tabak_foto',
-        notMetni: 'Kahvaltı sonrası',
-        bulutSenkronMu: true,
-      ),
-      GlikozKaydi(
-        tarihIso: simdi.subtract(const Duration(minutes: 25)).toIso8601String(),
-        glikozMgDl: 138,
-        karbonhidratG: 50,
-        egzersizDk: 20,
-        egzersizYogunlugu: 'orta',
-        insulinU: 3,
-        tahmin30Dk: 145,
-        altSinir95: 130,
-        ustSinir95: 160,
-        durumEtiketi: 'Hedef Aralıkta',
-        girisYontemi: 'ses',
-        notMetni: 'Öğle yemeği ve yürüyüş',
-        bulutSenkronMu: true,
-      ),
-    ];
-    for (final k in ornekKayitlar) {
-      await db.insert('glikoz_kayitlari', k.haritaya());
-    }
+  /// Yeni kullanıcı hesabı oluşturur; aynı e-posta varsa null döndürür.
+  Future<KayitliKullanici?> kullaniciKaydet({
+    required String adSoyad,
+    required String eposta,
+    required String sifre,
+    required String diyabetTipi,
+  }) async {
+    final db = await veritabani;
+    final temizEposta = eposta.trim().toLowerCase();
+    final mevcut = await db.query(
+      'kullanicilar',
+      where: 'eposta = ?',
+      whereArgs: [temizEposta],
+    );
+    if (mevcut.isNotEmpty) return null;
+
+    final kod = _benzersiz6HaneUret();
+    final id = await db.insert('kullanicilar', {
+      'ad_soyad': adSoyad.trim(),
+      'eposta': temizEposta,
+      'sifre_hash': sifreOzetle(sifre),
+      'diyabet_tipi': diyabetTipi,
+      'eslestirme_kodu': kod,
+    });
+
+    return KayitliKullanici(
+      id: id,
+      adSoyad: adSoyad.trim(),
+      eposta: temizEposta,
+      diyabetTipi: diyabetTipi,
+      eslestirmeKodu: kod,
+    );
+  }
+
+  /// E-posta ve SHA-256 şifre özetiyle kullanıcıyı doğrular.
+  Future<KayitliKullanici?> kullaniciDogrula({
+    required String eposta,
+    required String sifre,
+  }) async {
+    final db = await veritabani;
+    final temizEposta = eposta.trim().toLowerCase();
+    final satirlar = await db.query(
+      'kullanicilar',
+      where: 'eposta = ? AND sifre_hash = ?',
+      whereArgs: [temizEposta, sifreOzetle(sifre)],
+    );
+    if (satirlar.isEmpty) return null;
+    final s = satirlar.first;
+    return KayitliKullanici(
+      id: s['id'] as int,
+      adSoyad: s['ad_soyad'] as String,
+      eposta: s['eposta'] as String,
+      diyabetTipi: s['diyabet_tipi'] as String,
+      eslestirmeKodu: s['eslestirme_kodu'] as String,
+    );
+  }
+
+  /// Kimlik numarasına göre kullanıcı hesabını döndürür.
+  Future<KayitliKullanici?> kullaniciGetirById(int id) async {
+    final db = await veritabani;
+    final satirlar = await db.query(
+      'kullanicilar',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+    if (satirlar.isEmpty) return null;
+    final s = satirlar.first;
+    return KayitliKullanici(
+      id: s['id'] as int,
+      adSoyad: s['ad_soyad'] as String,
+      eposta: s['eposta'] as String,
+      diyabetTipi: s['diyabet_tipi'] as String,
+      eslestirmeKodu: s['eslestirme_kodu'] as String,
+    );
   }
 
   /// Yeni glikoz kaydı ekler ve eklenen satırın kimliğini döndürür.
@@ -186,11 +260,13 @@ class VeritabaniYardimcisi {
     return db.insert('glikoz_kayitlari', kayit.haritaya());
   }
 
-  /// Tüm glikoz kayıtlarını en yeniden en eskiye doğru listeler.
-  Future<List<GlikozKaydi>> glikozKayitlariniGetir() async {
+  /// Yalnızca belirtilen `kullaniciId`'ye ait glikoz kayıtlarını listeler.
+  Future<List<GlikozKaydi>> glikozKayitlariniGetir(int kullaniciId) async {
     final db = await veritabani;
     final satirlar = await db.query(
       'glikoz_kayitlari',
+      where: 'kullanici_id = ?',
+      whereArgs: [kullaniciId],
       orderBy: 'tarih_iso DESC, id DESC',
     );
     return satirlar.map(GlikozKaydi.haritadan).toList();
@@ -218,9 +294,13 @@ class VeritabaniYardimcisi {
     return db.insert('yemek_kitabi', yemek.haritaya());
   }
 
-  /// Tüm verileri sıfırlar (Ayarlar -> Veri Yönetimi).
-  Future<void> tumKayitlariTemizle() async {
+  /// Yalnızca belirtilen kullanıcının ölçüm verilerini sıfırlar.
+  Future<void> tumKayitlariTemizle(int kullaniciId) async {
     final db = await veritabani;
-    await db.delete('glikoz_kayitlari');
+    await db.delete(
+      'glikoz_kayitlari',
+      where: 'kullanici_id = ?',
+      whereArgs: [kullaniciId],
+    );
   }
 }
