@@ -196,25 +196,40 @@ class AkilliSesBeyni {
         );
 
         var hesaplananKh = geminiYanit.karbonhidratG;
+        final carpan = (geminiYanit.porsiyonCarpani != null && geminiYanit.porsiyonCarpani! > 0)
+            ? geminiYanit.porsiyonCarpani!
+            : 1.0;
         if (hesaplananKh == null &&
             geminiYanit.yemekAdi != null &&
             geminiYanit.tahminEdilenYemekKhG != null) {
-          final carpan = geminiYanit.porsiyonCarpani ?? 1.0;
           hesaplananKh = geminiYanit.tahminEdilenYemekKhG! * carpan;
+        }
 
-          // Kitapta olmayan yeni yemeği de yerel yemek kitabına öğret.
-          final kitaptaVar = yemekKitabi.any(
-            (y) => y.ad.toLowerCase() == geminiYanit.yemekAdi!.toLowerCase(),
-          );
-          if (!kitaptaVar) {
-            await _db.yemekEkle(
-              YemekOgesi(
-                ad: geminiYanit.yemekAdi!,
-                porsiyon: '1 porsiyon (Asistan tahmini)',
-                karbonhidratG: geminiYanit.tahminEdilenYemekKhG!,
-                glisemikEtki: 'Orta (Öğrenilen)',
-              ),
-            );
+        // Kitapta olmayan yeni yemeği (Gemini karbonhidratG döndürse bile) yerel yemek kitabına öğret.
+        if (geminiYanit.yemekAdi != null &&
+            geminiYanit.yemekAdi!.trim().isNotEmpty &&
+            !geminiYanit.yemekAdi!.contains(',')) {
+          final birimKh = geminiYanit.tahminEdilenYemekKhG ??
+              (hesaplananKh != null ? hesaplananKh / carpan : null);
+          if (birimKh != null) {
+            final temizAd = geminiYanit.yemekAdi!
+                .replaceFirst(RegExp(r'^\d+(?:[.,]\d+)?\s*(?:adet|tane|porsiyon|tabak|dilim|bardak)?\s*', caseSensitive: false), '')
+                .trim();
+            if (temizAd.isNotEmpty) {
+              final kitaptaVar = yemekKitabi.any(
+                (y) => y.ad.toLowerCase() == temizAd.toLowerCase(),
+              );
+              if (!kitaptaVar) {
+                await _db.yemekEkle(
+                  YemekOgesi(
+                    ad: temizAd[0].toUpperCase() + temizAd.substring(1),
+                    porsiyon: '1 porsiyon (Asistan öğretti)',
+                    karbonhidratG: birimKh,
+                    glisemikEtki: 'Orta (Öğrenilen)',
+                  ),
+                );
+              }
+            }
           }
         }
 
@@ -398,12 +413,40 @@ class AkilliSesBeyni {
     final int? egzersiz =
         egzersizEslesme != null ? int.tryParse(egzersizEslesme.group(1)!) : null;
 
-    // Cümlede eşleşen yemek var mı?
+    // Cümlede eşleşen yemek var mı? (Önce tam ad, yoksa çekirdek besin kelimesi)
     YemekOgesi? bulunanYemek;
     for (final y in yemekKitabi) {
       if (kucuk.contains(y.ad.toLowerCase())) {
         bulunanYemek = y;
         break;
+      }
+    }
+    if (bulunanYemek == null) {
+      const genelKelimeler = {
+        'tabak',
+        'porsiyon',
+        'dilim',
+        'bardak',
+        'kaşık',
+        'gram',
+        'adet',
+        'tane',
+        'çorbası',
+        'yemeği',
+        'sade',
+        'haşlanmış',
+        'kızarmış',
+        'fırın',
+      };
+      for (final y in yemekKitabi) {
+        final parcalar = y.ad
+            .toLowerCase()
+            .split(RegExp(r'[\s,/()-]+'))
+            .where((w) => w.length >= 4 && !genelKelimeler.contains(w));
+        if (parcalar.any((w) => kucuk.contains(w))) {
+          bulunanYemek = y;
+          break;
+        }
       }
     }
 
