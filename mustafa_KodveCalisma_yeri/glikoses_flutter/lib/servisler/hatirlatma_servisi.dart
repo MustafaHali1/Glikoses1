@@ -6,6 +6,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'ses_asistani_servisi.dart';
+
 /// Sayaç sıfırlamalı yüksek öncelikli Alarm & Bildirim yöneticisi.
 ///
 /// - Kullanıcı yeni ölçüm girdiğinde bekleyen alarmlar iptal edilir ve sayaç
@@ -64,17 +66,29 @@ class HatirlatmaServisi {
     return NotificationDetails(android: androidDetay);
   }
 
-  /// Seçilen alarm/müzik tipine göre cihazın gerçek sesini çalar.
-  Future<void> gercekSesiCal(String sesTipi) async {
+  /// Seçilen alarm/müzik tipine göre cihazın gerçek sesini çalar veya
+  /// kullanıcı `asistan` seçeneğini seçtiyse sesli asistanı konuşturur.
+  Future<void> gercekSesiCal(
+    String sesTipi, {
+    String kullaniciAdi = 'Kullanıcı',
+  }) async {
     if (kIsWeb || sesTipi == 'titresim') return;
+    if (sesTipi == 'asistan') {
+      final ad = kullaniciAdi.trim().isEmpty ? 'Dostum' : kullaniciAdi.trim();
+      await SesAsistaniServisi.ornek.sesliOku(
+        'Merhaba $ad, ölçüm zamanın geldi. Şekerini ölçüp bana sesle söylemek ister misin?',
+      );
+      return;
+    }
     try {
       await _sesKanali.invokeMethod('cal', {'tip': sesTipi});
     } catch (_) {}
   }
 
-  /// Çalan alarm/zil sesini durdurur.
+  /// Çalan alarm/zil sesini ve varsa konuşan alarmı durdurur.
   Future<void> alarmiSustur() async {
     _testZamanlayici?.cancel();
+    await SesAsistaniServisi.ornek.konusmayiDurdur();
     if (kIsWeb) return;
     try {
       await _sesKanali.invokeMethod('sustur');
@@ -129,6 +143,7 @@ class HatirlatmaServisi {
   void testAlarmiPlanla({
     required String alarmSesiTipi,
     required VoidCallback alarmBasladiginda,
+    String kullaniciAdi = 'Kullanıcı',
   }) {
     _testZamanlayici?.cancel();
     _testZamanlayici = Timer(const Duration(seconds: 5), () async {
@@ -139,13 +154,34 @@ class HatirlatmaServisi {
           await _eklenti.show(
             id: 999,
             title: 'GlikoSes Test Alarmı',
-            body: 'Seçtiğiniz alarm sesi ve bildirim kanalı aktif çalışıyor.',
+            body: alarmSesiTipi == 'asistan'
+                ? 'Konuşan Asistan alarmı aktif!'
+                : 'Seçtiğiniz alarm sesi ve bildirim kanalı aktif çalışıyor.',
             notificationDetails: _alarmDetaylari(alarmSesiTipi),
           );
         } catch (_) {}
       }
-      await gercekSesiCal(alarmSesiTipi);
+      await gercekSesiCal(alarmSesiTipi, kullaniciAdi: kullaniciAdi);
     });
+  }
+
+  /// Takipçi cihazında hastadan gelen acil/kritik durum bildirimini gösterir.
+  Future<void> anlikTakipciUyarisiGoster({
+    required String baslik,
+    required String mesaj,
+  }) async {
+    if (!_baslatildi) await baslat();
+    if (_baslatildi) {
+      try {
+        await _eklenti.show(
+          id: DateTime.now().millisecondsSinceEpoch % 100000,
+          title: baslik,
+          body: mesaj,
+          notificationDetails: _alarmDetaylari('bildirim'),
+        );
+      } catch (_) {}
+    }
+    await gercekSesiCal('bildirim');
   }
 
   /// Tüm bekleyen ölçüm alarmlarını iptal eder.

@@ -6,6 +6,7 @@ import '../../bilesenler/glikoz_egilim_grafigi.dart';
 import '../../durum/uygulama_durumu.dart';
 import '../../modeller/erisebilirlik_modu.dart';
 import '../../modeller/glikoz_kaydi.dart';
+import '../../servisler/bulut_takip_servisi.dart';
 
 /// Doktor veya Hasta Yakını için salt-okunur canlı hasta takip paneli.
 ///
@@ -39,12 +40,50 @@ class TakipciPaneliEkrani extends StatelessWidget {
           ),
         ],
       ),
-      body: StreamBuilder<List<GlikozKaydi>>(
-        stream: durum.takipciCanliAkisi(),
-        builder: (context, snapshot) {
+      body: StreamBuilder<bool>(
+        stream: durum.takipciErisimDurumuAkisi(),
+        builder: (context, erisimSnap) {
           final takipHasta = durum.takipEdilenHasta;
           final kendiOnizlemesiMi = takipHasta == null ||
               takipHasta.eslestirmeKodu == durum.profil.eslestirmeKodu;
+          final erisimAktif = kendiOnizlemesiMi || (erisimSnap.data ?? true);
+
+          if (!erisimAktif) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.lock_outline, size: 56, color: r.dusukDurum),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Hasta tarafından erişiminiz kaldırıldı',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Hasta canlı takip iznini sonlandırdı. Yeniden bağlanmak için yeni onay kodu isteyebilirsiniz.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 20),
+                    ElevatedButton(
+                      onPressed: () {
+                        durum.takipciModundanCik();
+                        Navigator.of(context).pop();
+                      },
+                      child: const Text('Çıkış Yap'),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          return StreamBuilder<List<GlikozKaydi>>(
+        stream: durum.takipciCanliAkisi(),
+        builder: (context, snapshot) {
           final bulutListe = snapshot.data ?? const <GlikozKaydi>[];
           final gosterilecek = bulutListe.isNotEmpty
               ? bulutListe
@@ -76,6 +115,62 @@ class TakipciPaneliEkrani extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              StreamBuilder<List<BulutBildirimKaydi>>(
+                stream: durum.takipciBildirimAkisi(),
+                builder: (context, bSnap) {
+                  final okunmamis = (bSnap.data ?? const <BulutBildirimKaydi>[])
+                      .where((b) => !b.okunduMu)
+                      .toList();
+                  if (okunmamis.isEmpty) return const SizedBox.shrink();
+                  final sonUyari = okunmamis.first;
+                  final kod = takipHasta?.eslestirmeKodu ??
+                      durum.profil.eslestirmeKodu;
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: r.dusukDurum.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: r.dusukDurum, width: 1.5),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(Icons.warning_amber_rounded, color: r.dusukDurum),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                sonUyari.baslik,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: r.dusukDurum,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(sonUyari.mesaj),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () {
+                              BulutTakipServisi.ornek.bildirimiOkunduIsaretle(
+                                eslestirmeKodu: kod,
+                                bildirimId: sonUyari.id,
+                              );
+                            },
+                            child: const Text('Görüldü'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
@@ -187,6 +282,8 @@ class TakipciPaneliEkrani extends StatelessWidget {
               ),
             ],
           );
+        },
+      );
         },
       ),
     );

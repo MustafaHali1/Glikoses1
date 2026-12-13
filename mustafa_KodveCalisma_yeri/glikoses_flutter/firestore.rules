@@ -40,6 +40,28 @@ service cloud.firestore {
     //   - not_metni: string (required, 0..300 chars)
     //   - bulut_senkron: int (required, 0 or 1)
     //
+    // Subcollection: hastalar/{eslestirmeKodu}/takipciler/{takipciId}
+    // Document ID: non-empty string (1..128 chars)
+    // Fields:
+    //   - adSoyad: string (required, 1..80 chars)
+    //   - rol: string (required, 1..40 chars)
+    //   - aktif: bool (required)
+    //   - sonErisim: string (required, ISO-8601 date/datetime, 10..64 chars)
+    //   - olusturmaTarihi: string (required, ISO-8601 date/datetime, 10..64 chars)
+    //
+    // Subcollection: hastalar/{eslestirmeKodu}/bildirimler/{bildirimId}
+    // Document ID: non-empty string (1..128 chars)
+    // Fields:
+    //   - tip: string (required, one of ['kritik_hipo', 'kritik_hiper', 'ani_dusus', 'ani_yukselis', 'manuel_bilgi'])
+    //   - baslik: string (required, 1..100 chars)
+    //   - mesaj: string (required, 1..400 chars)
+    //   - seker: number (required, 30..600)
+    //   - tahmin30Dk: number (required, 30..600)
+    //   - degisimHizi: number (required, -30..30)
+    //   - otomatikMi: bool (required)
+    //   - okunduMu: bool (required; only field mutable on update)
+    //   - olusturmaTarihi: string (required, ISO-8601 date/datetime, 10..64 chars)
+    //
     // ===============================================================
 
     // ===============================================================
@@ -82,6 +104,14 @@ service cloud.firestore {
              dateStr.size() >= 19 &&
              dateStr.size() <= 40 &&
              dateStr.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$');
+    }
+
+    // Validate ISO-8601 date or datetime string format (10..64 chars)
+    function isValidIsoDateString(dateStr) {
+      return dateStr is string &&
+             dateStr.size() >= 10 &&
+             dateStr.size() <= 64 &&
+             dateStr.matches('^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}.*Z?)?$');
     }
 
     // Validate sonGuncelleme as either a Firestore timestamp or a bounded string
@@ -148,6 +178,55 @@ service cloud.firestore {
              data.bulut_senkron <= 1;
     }
 
+    function isValidTakipci(data) {
+      let allowedFields = [
+        'adSoyad',
+        'rol',
+        'aktif',
+        'sonErisim',
+        'olusturmaTarihi'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(allowedFields) &&
+             isValidString(data.adSoyad, 1, 80) &&
+             isValidString(data.rol, 1, 40) &&
+             data.aktif is bool &&
+             isValidIsoDateString(data.sonErisim) &&
+             isValidIsoDateString(data.olusturmaTarihi);
+    }
+
+    function isValidBildirim(data) {
+      let allowedFields = [
+        'tip',
+        'baslik',
+        'mesaj',
+        'seker',
+        'tahmin30Dk',
+        'degisimHizi',
+        'otomatikMi',
+        'okunduMu',
+        'olusturmaTarihi'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(allowedFields) &&
+             data.tip is string &&
+             data.tip in [
+               'kritik_hipo',
+               'kritik_hiper',
+               'ani_dusus',
+               'ani_yukselis',
+               'manuel_bilgi'
+             ] &&
+             isValidString(data.baslik, 1, 100) &&
+             isValidString(data.mesaj, 1, 400) &&
+             isValidNumberRange(data.seker, 30, 600) &&
+             isValidNumberRange(data.tahmin30Dk, 30, 600) &&
+             isValidNumberRange(data.degisimHizi, -30, 30) &&
+             data.otomatikMi is bool &&
+             data.okunduMu is bool &&
+             isValidIsoDateString(data.olusturmaTarihi);
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -184,6 +263,39 @@ service cloud.firestore {
                          isValidDocId(olcumId) &&
                          exists(/databases/$(database)/documents/hastalar/$(eslestirmeKodu)) &&
                          isValidOlcum(request.resource.data);
+
+        // Prevent deletion from untrusted clients
+        allow delete: if false;
+      }
+
+      match /takipciler/{takipciId} {
+        // Allow reading/listing followers under a valid 6-digit patient pairing code
+        allow get, list: if isValidPairingCode(eslestirmeKodu);
+
+        // Enforce strict schema, type, and size validation on create & update
+        allow create, update: if isValidPairingCode(eslestirmeKodu) &&
+                                 isValidDocId(takipciId) &&
+                                 isValidTakipci(request.resource.data);
+
+        // Prevent deletion; revocation sets aktif: false
+        allow delete: if false;
+      }
+
+      match /bildirimler/{bildirimId} {
+        // Allow reading/listing notifications under a valid 6-digit patient pairing code
+        allow get, list: if isValidPairingCode(eslestirmeKodu);
+
+        // Enforce strict schema, type, enum, and range validation on create
+        allow create: if isValidPairingCode(eslestirmeKodu) &&
+                         isValidDocId(bildirimId) &&
+                         isValidBildirim(request.resource.data);
+
+        // Allow updating only okunduMu while preserving full schema validity
+        allow update: if isValidPairingCode(eslestirmeKodu) &&
+                         isValidDocId(bildirimId) &&
+                         isValidBildirim(request.resource.data) &&
+                         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['okunduMu']) &&
+                         request.resource.data.okunduMu is bool;
 
         // Prevent deletion from untrusted clients
         allow delete: if false;

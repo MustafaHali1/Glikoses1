@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../cekirdek/rotalar/uygulama_rotalari.dart';
 import '../../durum/uygulama_durumu.dart';
+import '../../servisler/bulut_takip_servisi.dart';
 import '../giris_kurulum/giris_ekrani.dart';
 import '../giris_kurulum/hizli_kurulum_testi_ekrani.dart';
 import '../giris_kurulum/mod_secimi_ekrani.dart';
@@ -121,6 +122,65 @@ class KullaniciProfiliEkrani extends StatelessWidget {
                         label: const Text('Paneli Gör'),
                       ),
                     ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Beni Takip Edenler',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  StreamBuilder<List<TakipciBilgisi>>(
+                    stream: durum.aktifTakipcilerAkisi(),
+                    builder: (context, snapshot) {
+                      final liste = snapshot.data ?? const [];
+                      if (liste.isEmpty) {
+                        return const Text(
+                          'Şu anda aktif takipçiniz yok. Yakınınız 6 haneli kodunuzla bağlandığında burada listelenir.',
+                        );
+                      }
+                      return Column(
+                        children: liste
+                            .map(
+                              (t) => ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: Icon(
+                                  Icons.person_outline,
+                                  color: r.birincil,
+                                ),
+                                title: Text('${t.adSoyad} (${t.rol})'),
+                                subtitle: const Text('Canlı takip erişimi açık'),
+                                trailing: TextButton(
+                                  onPressed: () async {
+                                    await durum.takipciErisiminiKaldir(
+                                      t.takipciId,
+                                    );
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            '${t.adSoyad} erişimi kaldırıldı.',
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                  child: const Text('Erişimi Kaldır'),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      );
+                    },
                   ),
                 ],
               ),

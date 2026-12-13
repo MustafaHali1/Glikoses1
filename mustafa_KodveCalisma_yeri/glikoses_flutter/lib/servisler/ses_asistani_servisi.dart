@@ -1,17 +1,206 @@
-/// Türkçe Sesli Asistan servis katmanı.
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
+import 'package:speech_to_text/speech_recognition_result.dart';
+import 'package:speech_to_text/speech_to_text.dart';
+
+/// Türkçe Sesli Asistan donanım servisi (TTS konuşma + STT mikrofon dinleme).
 ///
-/// Faz 3'te seçilecek yüksek kaliteli Türkçe TTS/STT motoru bu arayüz
-/// üzerinden bağlanır; arayüz katmanı (`ekranlar/`) doğrudan ses motoru
-/// detaylarını bilmez.
+/// Arayüz katmanı (`ekranlar/`) doğrudan `flutter_tts` veya `speech_to_text`
+/// ayrıntılarını bilmez; tüm konuşma ve dinleme işlemleri bu tekil servis
+/// üzerinden yönetilir.
 class SesAsistaniServisi {
   SesAsistaniServisi._();
+
+  /// Tekil servis örneği.
   static final SesAsistaniServisi ornek = SesAsistaniServisi._();
 
+  final FlutterTts _tts = FlutterTts();
+  final SpeechToText _stt = SpeechToText();
+
+  bool _ttsHazir = false;
+  bool _sttHazir = false;
+  bool _dinliyor = false;
+  bool _konusuyor = false;
+
+  /// Ekranda alt yazı olarak gösterilen son okunan metin.
   String sonOkunanMetin = '';
 
-  /// Kullanıcıya bilgilendirici metni sesli olarak okur (ve ekrana alt yazı sağlar).
+  /// Mikrofonun o anda aktif dinlemede olup olmadığı.
+  bool get dinliyor => _dinliyor;
+
+  /// Asistanın o anda sesli konuşup konuşmadığı.
+  bool get konusuyor => _konusuyor;
+
+  /// Konuşma bittiğinde çağrılacak isteğe bağlı geri çağrı.
+  VoidCallback? onKonusmaBitti;
+
+  /// TTS motorunu Türkçe (`tr-TR`) ve en doğal ses profiliyle başlatır.
+  Future<void> _ttsHazirla() async {
+    if (_ttsHazir) return;
+    try {
+      await _tts.setLanguage('tr-TR');
+      await _tts.setPitch(1.0);
+      await _tts.awaitSpeakCompletion(true);
+
+      // Cihazda yüksek kaliteli (network / enhanced) Türkçe ses varsa seç.
+      final rawVoices = await _tts.getVoices;
+      if (rawVoices is List) {
+        Map<String, String>? enIyiSes;
+        for (final v in rawVoices) {
+          if (v is! Map) continue;
+          final locale = (v['locale'] ?? '').toString().toLowerCase();
+          final name = (v['name'] ?? '').toString().toLowerCase();
+          if (!locale.startsWith('tr')) continue;
+          enIyiSes ??= {'name': '${v['name']}', 'locale': '${v['locale']}'};
+          if (name.contains('network') || name.contains('enhanced')) {
+            enIyiSes = {'name': '${v['name']}', 'locale': '${v['locale']}'};
+            break;
+          }
+        }
+        if (enIyiSes != null) {
+          await _tts.setVoice(enIyiSes);
+        }
+      }
+
+      _tts.setCompletionHandler(() {
+        _konusuyor = false;
+        onKonusmaBitti?.call();
+      });
+      _tts.setCancelHandler(() {
+        _konusuyor = false;
+      });
+      _tts.setErrorHandler((_) {
+        _konusuyor = false;
+      });
+      _ttsHazir = true;
+    } on MissingPluginException {
+      // Birim testlerinde platform kanalı yokken sessizce devam edilir.
+      _ttsHazir = false;
+    } catch (_) {
+      _ttsHazir = false;
+    }
+  }
+
+  /// Kullanıcıya metni sesli okur ve alt yazı için [sonOkunanMetin]'i günceller.
+  ///
+  /// [hiz] parametresi `0.5` (yavaş) ile `1.6` (hızlı) arasında ölçeklenir.
   Future<void> sesliOku(String metin, {double hiz = 1.0}) async {
-    sonOkunanMetin = metin;
-    // Faz 3'te platform neural TTS / harici ses motoru buraya bağlanacaktır.
+    final temiz = metin.trim();
+    if (temiz.isEmpty) return;
+    sonOkunanMetin = temiz;
+
+    await _ttsHazirla();
+    if (!_ttsHazir) return;
+
+    try {
+      if (_dinliyor) {
+        await dinlemeyiDurdur();
+      }
+      // flutter_tts Android'de 0.5 doğal konuşma hızına yakındır.
+      final ttsHiz = (0.48 * hiz).clamp(0.28, 0.85);
+      await _tts.setSpeechRate(ttsHiz);
+      _konusuyor = true;
+      await _tts.speak(temiz);
+    } on MissingPluginException {
+      _konusuyor = false;
+    } catch (_) {
+      _konusuyor = false;
+    }
+  }
+
+  /// Devam eden sesli okumayı hemen durdurur.
+  Future<void> konusmayiDurdur() async {
+    _konusuyor = false;
+    try {
+      await _tts.stop();
+    } catch (_) {
+      // Platform kanalı yoksa yoksay.
+    }
+  }
+
+  /// Mikrofon iznini ve Türkçe STT motorunu hazırlar.
+  Future<bool> mikrofonuHazirla({
+    void Function(String hata)? onHata,
+  }) async {
+    if (_sttHazir) return true;
+    try {
+      _sttHazir = await _stt.initialize(
+        onError: (SpeechRecognitionError e) {
+          _dinliyor = false;
+          onHata?.call(e.errorMsg);
+        },
+        onStatus: (String durum) {
+          if (durum == 'done' || durum == 'notListening') {
+            _dinliyor = false;
+          }
+        },
+      );
+      return _sttHazir;
+    } on MissingPluginException {
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Türkçe (`tr_TR`) canlı mikrofon dinlemesini başlatır.
+  ///
+  /// Konuşma sırasında ara sonuçları [onKismiSonuc] ile, konuşma tamamlandığında
+  /// kesin metni [onKesinSonuc] ile iletir.
+  Future<bool> dinlemeyiBaslat({
+    required void Function(String metin) onKismiSonuc,
+    required void Function(String metin) onKesinSonuc,
+    void Function(String hata)? onHata,
+    Duration dinlemeSuresi = const Duration(seconds: 15),
+    Duration duraklamaSuresi = const Duration(seconds: 3),
+  }) async {
+    await konusmayiDurdur();
+    final hazir = await mikrofonuHazirla(onHata: onHata);
+    if (!hazir) return false;
+
+    try {
+      _dinliyor = true;
+      await _stt.listen(
+        localeId: 'tr_TR',
+        listenFor: dinlemeSuresi,
+        pauseFor: duraklamaSuresi,
+        listenOptions: SpeechListenOptions(
+          partialResults: true,
+          cancelOnError: false,
+          listenMode: ListenMode.dictation,
+        ),
+        onResult: (SpeechRecognitionResult sonuc) {
+          final metin = sonuc.recognizedWords.trim();
+          if (metin.isEmpty) return;
+          if (sonuc.finalResult) {
+            _dinliyor = false;
+            onKesinSonuc(metin);
+          } else {
+            onKismiSonuc(metin);
+          }
+        },
+      );
+      return true;
+    } on MissingPluginException {
+      _dinliyor = false;
+      return false;
+    } catch (e) {
+      _dinliyor = false;
+      onHata?.call('$e');
+      return false;
+    }
+  }
+
+  /// Aktif mikrofon dinlemesini durdurur.
+  Future<void> dinlemeyiDurdur() async {
+    _dinliyor = false;
+    try {
+      await _stt.stop();
+    } catch (_) {
+      // Platform kanalı yoksa yoksay.
+    }
   }
 }

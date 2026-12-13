@@ -26,6 +26,10 @@ class KullaniciProfili {
     this.otomatikSesliOkuma = true,
     this.taramaDeseniAktif = true,
     this.sesTusuylaBaslat = true,
+    this.kritikOtomatikBildirim = false,
+    this.kritikBildirimKapsami = 'kritik_ve_egilim',
+    this.kritikBeklemeDakika = 15,
+    this.asistanKonusmaTonu = 'samimi',
   });
 
   final int kullaniciId;
@@ -52,6 +56,18 @@ class KullaniciProfili {
   final bool otomatikSesliOkuma;
   final bool taramaDeseniAktif;
   final bool sesTusuylaBaslat;
+
+  /// Kritik değer (<70 / >180) veya ani eğilimde takipçiye otomatik uyarı gönderilsin mi?
+  final bool kritikOtomatikBildirim;
+
+  /// `'sadece_kritik'` veya `'kritik_ve_egilim'`.
+  final String kritikBildirimKapsami;
+
+  /// Aynı tip otomatik uyarılar arası bekleme süresi (dakika).
+  final int kritikBeklemeDakika;
+
+  /// Asistan konuşma tonu: `'samimi'` veya `'resmi'`.
+  final String asistanKonusmaTonu;
 
   static const KullaniciProfili bos = KullaniciProfili(
     kullaniciId: 0,
@@ -88,6 +104,10 @@ class KullaniciProfili {
     bool? otomatikSesliOkuma,
     bool? taramaDeseniAktif,
     bool? sesTusuylaBaslat,
+    bool? kritikOtomatikBildirim,
+    String? kritikBildirimKapsami,
+    int? kritikBeklemeDakika,
+    String? asistanKonusmaTonu,
   }) {
     return KullaniciProfili(
       kullaniciId: kullaniciId ?? this.kullaniciId,
@@ -112,6 +132,12 @@ class KullaniciProfili {
       otomatikSesliOkuma: otomatikSesliOkuma ?? this.otomatikSesliOkuma,
       taramaDeseniAktif: taramaDeseniAktif ?? this.taramaDeseniAktif,
       sesTusuylaBaslat: sesTusuylaBaslat ?? this.sesTusuylaBaslat,
+      kritikOtomatikBildirim:
+          kritikOtomatikBildirim ?? this.kritikOtomatikBildirim,
+      kritikBildirimKapsami:
+          kritikBildirimKapsami ?? this.kritikBildirimKapsami,
+      kritikBeklemeDakika: kritikBeklemeDakika ?? this.kritikBeklemeDakika,
+      asistanKonusmaTonu: asistanKonusmaTonu ?? this.asistanKonusmaTonu,
     );
   }
 }

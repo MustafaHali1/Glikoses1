@@ -43,7 +43,7 @@ class VeritabaniYardimcisi {
     final yol = p.join(await getDatabasesPath(), 'glikoses_yerel_v2.db');
     _veritabani = await openDatabase(
       yol,
-      version: 3,
+      version: 4,
       onCreate: (db, version) async => tablolariOlustur(db),
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -51,9 +51,14 @@ class VeritabaniYardimcisi {
           await db.execute('DROP TABLE IF EXISTS yemek_kitabi');
           await db.execute('DROP TABLE IF EXISTS kullanicilar');
           await tablolariOlustur(db);
-        } else if (oldVersion < 3) {
-          await db.delete('yemek_kitabi');
-          await _varsayilanYemekleriEkle(db);
+        } else {
+          if (oldVersion < 3) {
+            await db.delete('yemek_kitabi');
+            await _varsayilanYemekleriEkle(db);
+          }
+          if (oldVersion < 4) {
+            await _v4EkTablolariOlustur(db);
+          }
         }
       },
     );
@@ -126,7 +131,32 @@ class VeritabaniYardimcisi {
       )
     ''');
 
+    await _v4EkTablolariOlustur(db);
     await _varsayilanYemekleriEkle(db);
+  }
+
+  /// v4 şema tablolarını (`ogrenilen_ifadeler`, `bekleyen_bildirimler`) oluşturur.
+  static Future<void> _v4EkTablolariOlustur(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS ogrenilen_ifadeler (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kalip_metni TEXT NOT NULL UNIQUE,
+        niyet_kodu TEXT NOT NULL,
+        cikarilan_json TEXT NOT NULL,
+        kullanim_sayisi INTEGER NOT NULL DEFAULT 1,
+        olusturma_tarihi TEXT NOT NULL
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS bekleyen_bildirimler (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        eslestirme_kodu TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        olusturma_tarihi TEXT NOT NULL,
+        gonderildi_mi INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
   }
 
   /// TürKomp ve standart karbonhidrat değişim listelerine dayalı ortalama
@@ -284,6 +314,97 @@ class VeritabaniYardimcisi {
       'glikoz_kayitlari',
       where: 'kullanici_id = ?',
       whereArgs: [kullaniciId],
+    );
+  }
+
+  /// Çevrimiçi Gemini motorundan öğrenilen Türkçe ifadeyi yerel belleğe kaydeder.
+  Future<void> ogrenilenIfadeKaydet({
+    required String kalipMetni,
+    required String niyetKodu,
+    required Map<String, dynamic> cikarilanJson,
+  }) async {
+    final norm = kalipMetni.trim().toLowerCase();
+    if (norm.isEmpty) return;
+    final db = await veritabani;
+    final mevcut = await db.query(
+      'ogrenilen_ifadeler',
+      where: 'kalip_metni = ?',
+      whereArgs: [norm],
+      limit: 1,
+    );
+    if (mevcut.isNotEmpty) {
+      final mevcutSayi = (mevcut.first['kullanim_sayisi'] as int?) ?? 1;
+      await db.update(
+        'ogrenilen_ifadeler',
+        {
+          'niyet_kodu': niyetKodu,
+          'cikarilan_json': jsonEncode(cikarilanJson),
+          'kullanim_sayisi': mevcutSayi + 1,
+        },
+        where: 'id = ?',
+        whereArgs: [mevcut.first['id']],
+      );
+      return;
+    }
+    await db.insert('ogrenilen_ifadeler', {
+      'kalip_metni': norm,
+      'niyet_kodu': niyetKodu,
+      'cikarilan_json': jsonEncode(cikarilanJson),
+      'kullanim_sayisi': 1,
+      'olusturma_tarihi': DateTime.now().toIso8601String(),
+    });
+  }
+
+  /// Çevrimdışı modda yerel öğrenilmiş hafızada eşleşen ifadeyi arar.
+  Future<Map<String, dynamic>?> ogrenilenIfadeBul(String cumle) async {
+    final norm = cumle.trim().toLowerCase();
+    if (norm.isEmpty) return null;
+    final db = await veritabani;
+    final tam = await db.query(
+      'ogrenilen_ifadeler',
+      where: 'kalip_metni = ?',
+      whereArgs: [norm],
+      limit: 1,
+    );
+    if (tam.isNotEmpty) {
+      return jsonDecode(tam.first['cikarilan_json'] as String)
+          as Map<String, dynamic>;
+    }
+    return null;
+  }
+
+  /// İnternet yokken oluşan kritik bildirimi yerel kuyruğa ekler.
+  Future<int> bekleyenBildirimEkle({
+    required String eslestirmeKodu,
+    required Map<String, dynamic> payload,
+  }) async {
+    final db = await veritabani;
+    return db.insert('bekleyen_bildirimler', {
+      'eslestirme_kodu': eslestirmeKodu,
+      'payload_json': jsonEncode(payload),
+      'olusturma_tarihi': DateTime.now().toIso8601String(),
+      'gonderildi_mi': 0,
+    });
+  }
+
+  /// Henüz Firestore'a aktarılmamış bekleyen bildirimleri getirir.
+  Future<List<Map<String, dynamic>>> bekleyenBildirimleriGetir() async {
+    final db = await veritabani;
+    return db.query(
+      'bekleyen_bildirimler',
+      where: 'gonderildi_mi = 0',
+      orderBy: 'id ASC',
+    );
+  }
+
+  /// Gönderimi tamamlanan yerel kuyruk kaydını işaretler.
+  Future<void> bekleyenBildirimIsaretle(int id) async {
+    final db = await veritabani;
+    await db.update(
+      'bekleyen_bildirimler',
+      {'gonderildi_mi': 1},
+      where: 'id = ?',
+      whereArgs: [id],
     );
   }
 }

@@ -31,6 +31,8 @@ class _SesliGirisEkraniState extends State<SesliGirisEkrani> {
   );
   SesAyristirmaSonucu? _sonuc;
   bool _dinleniyor = false;
+  bool _isleniyor = false;
+  String _asistanYaniti = '';
 
   @override
   void initState() {
@@ -47,10 +49,65 @@ class _SesliGirisEkraniState extends State<SesliGirisEkrani> {
     super.dispose();
   }
 
-  void _dinlemeyiTetikle() {
+  Future<void> _dinlemeyiTetikle() async {
+    final durum = context.read<UygulamaDurumu>();
+    if (_dinleniyor) {
+      await durum.mikrofonDinlemeyiDurdur();
+      if (mounted) setState(() => _dinleniyor = false);
+      return;
+    }
+
+    setState(() => _dinleniyor = true);
+    final basladi = await durum.mikrofonDinlemeyiBaslat(
+      onKismiSonuc: (metin) {
+        if (!mounted) return;
+        setState(() {
+          _cumleKontrol.text = metin;
+          _sonuc = TurkceSesAyristirici.ayristir(metin);
+        });
+      },
+      onKesinSonuc: (metin) async {
+        if (!mounted) return;
+        setState(() {
+          _dinleniyor = false;
+          _cumleKontrol.text = metin;
+          _sonuc = TurkceSesAyristirici.ayristir(metin);
+        });
+        await _akilliAsistanaGonder(metin);
+      },
+      onHata: (_) {
+        if (mounted) setState(() => _dinleniyor = false);
+      },
+    );
+
+    if (!basladi && mounted) {
+      setState(() => _dinleniyor = false);
+      await _akilliAsistanaGonder(_cumleKontrol.text);
+    }
+  }
+
+  Future<void> _akilliAsistanaGonder(String metin) async {
+    if (metin.trim().isEmpty) return;
+    setState(() => _isleniyor = true);
+    final eylem = await context.read<UygulamaDurumu>().akilliSesliKomutIsle(
+          metin,
+        );
+    if (!mounted) return;
     setState(() {
-      _dinleniyor = !_dinleniyor;
-      _sonuc = TurkceSesAyristirici.ayristir(_cumleKontrol.text);
+      _isleniyor = false;
+      _asistanYaniti = eylem.yanitMetni;
+      if (eylem.sekerMgDl != null || eylem.karbonhidratG != null) {
+        _sonuc = SesAyristirmaSonucu(
+          glikozMgDl: eylem.sekerMgDl ?? _sonuc?.glikozMgDl,
+          karbonhidratG: eylem.karbonhidratG ?? _sonuc?.karbonhidratG ?? 0,
+          egzersizDk: (eylem.egzersizDk ?? _sonuc?.egzersizDk ?? 0).toDouble(),
+          egzersizYogunlugu: _sonuc?.egzersizYogunlugu ?? 'orta',
+          insulinU: _sonuc?.insulinU ?? 0,
+          ozetIstegiMi: eylem.niyet == 'ozet_sor',
+          yemekSorgusuMu: eylem.niyet == 'yemek_sor',
+          arananYemek: eylem.yemekAdi ?? '',
+        );
+      }
     });
   }
 
@@ -251,6 +308,42 @@ class _SesliGirisEkraniState extends State<SesliGirisEkrani> {
                       ),
                     ],
                   ),
+                  if (_isleniyor) ...[
+                    const SizedBox(height: 12),
+                    const LinearProgressIndicator(),
+                  ],
+                  if (_asistanYaniti.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: r.birincil.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: r.birincil.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Text(
+                        _asistanYaniti,
+                        style: const TextStyle(fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                  ],
+                  if (durum.bekleyenKritikBildirimVarMi) ...[
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        durum.bekleyenKritikBildirimIptalEt();
+                        setState(
+                          () => _asistanYaniti =
+                              'Otomatik yakın bildirimi iptal edildi.',
+                        );
+                      },
+                      icon: const Icon(Icons.cancel_outlined),
+                      label: const Text('Otomatik Yakın Bildirimini İptal Et'),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -263,9 +356,9 @@ class _SesliGirisEkraniState extends State<SesliGirisEkrani> {
           ),
           SizedBox(height: motorMu ? 18 : 10),
           OutlinedButton.icon(
-            onPressed: _dinlemeyiTetikle,
-            icon: const Icon(Icons.refresh),
-            label: const Text('Tekrar Söyle'),
+            onPressed: () => _akilliAsistanaGonder(_cumleKontrol.text),
+            icon: const Icon(Icons.assistant_outlined),
+            label: const Text('Asistana Sor / Yorumlat'),
           ),
           const SizedBox(height: 16),
           TextButton(

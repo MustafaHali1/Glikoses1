@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Gizli API anahtarlari (GitHub'a gonderilmez)
+**/gizli_yapilandirma.dart
+lib/cekirdek/gizli_yapilandirma.dart

@@ -129,6 +129,7 @@ class AyarlarEkrani extends StatelessWidget {
                   ('alarm', 'Varsayılan Alarm'),
                   ('zil', 'Telefon Zil Sesi'),
                   ('bildirim', 'Bildirim Melodisi'),
+                  ('asistan', 'Asistan Konuşsun'),
                   ('titresim', 'Sadece Titreşim'),
                 ]
                     .map(
@@ -175,6 +176,77 @@ class AyarlarEkrani extends StatelessWidget {
               ),
             ),
           ],
+          const Divider(),
+          SwitchListTile(
+            value: p.kritikOtomatikBildirim,
+            onChanged: (v) => durum.kritikBildirimAyarlariniGuncelle(
+              kritikOtomatikBildirim: v,
+            ),
+            title: const Text('Kritik / Ani Değişimde Takipçiye Otomatik Bildir'),
+            subtitle: const Text(
+              'Değer <70 / >180 olduğunda veya ani iniş/çıkışta yakınına otomatik uyarı gönderir',
+            ),
+          ),
+          if (p.kritikOtomatikBildirim) ...[
+            ListTile(
+              title: const Text('Otomatik Uyarı Kapsamı'),
+              subtitle: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: const [
+                  ('kritik_ve_egilim', 'Kritik + Ani Eğilim & 30 dk'),
+                  ('sadece_kritik', 'Yalnızca Kritik (<70 / >180)'),
+                ]
+                    .map(
+                      (s) => ChoiceChip(
+                        label: Text(s.$2),
+                        selected: p.kritikBildirimKapsami == s.$1,
+                        onSelected: (_) => durum.kritikBildirimAyarlariniGuncelle(
+                          kritikBildirimKapsami: s.$1,
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+            ListTile(
+              title: const Text('Tekrar Bekleme Süresi'),
+              subtitle: Wrap(
+                spacing: 8,
+                children: [15, 30]
+                    .map(
+                      (dk) => ChoiceChip(
+                        label: Text('$dk dk'),
+                        selected: p.kritikBeklemeDakika == dk,
+                        onSelected: (_) => durum.kritikBildirimAyarlariniGuncelle(
+                          kritikBeklemeDakika: dk,
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+          ],
+          ListTile(
+            title: const Text('Asistan Konuşma Tonu'),
+            subtitle: Wrap(
+              spacing: 8,
+              children: const [
+                ('samimi', 'Samimi & Destekleyici'),
+                ('resmi', 'Kısa & Resmi'),
+              ]
+                  .map(
+                    (t) => ChoiceChip(
+                      label: Text(t.$2),
+                      selected: p.asistanKonusmaTonu == t.$1,
+                      onSelected: (_) => durum.kritikBildirimAyarlariniGuncelle(
+                        asistanKonusmaTonu: t.$1,
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
           const Divider(),
           if (p.aktifMod == ErisebilirlikModu.renkKorlugu)
             ListTile(

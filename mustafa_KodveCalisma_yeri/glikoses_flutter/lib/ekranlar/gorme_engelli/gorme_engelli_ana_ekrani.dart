@@ -44,11 +44,22 @@ class _GormeEngelliAnaEkraniState extends State<GormeEngelliAnaEkrani> {
   }
 
   Future<void> _ciftDokunuslaOnayla() async {
+    final durum = context.read<UygulamaDurumu>();
     if (!_onayBekleniyor) {
-      await _sesliKomutSimuleEt('Şekerim 145, 60 gram karbonhidrat yedim');
+      final basladi = await durum.mikrofonDinlemeyiBaslat(
+        onKismiSonuc: (_) {},
+        onKesinSonuc: (metin) async {
+          await durum.akilliSesliKomutIsle(metin);
+        },
+        onHata: (_) async {
+          await _sesliKomutSimuleEt('Şekerim 145, 60 gram karbonhidrat yedim');
+        },
+      );
+      if (!basladi) {
+        await _sesliKomutSimuleEt('Şekerim 145, 60 gram karbonhidrat yedim');
+      }
       return;
     }
-    final durum = context.read<UygulamaDurumu>();
     await durum.yeniKayitEkle(
       glikozMgDl: _bekleyenGlikoz,
       karbonhidratG: _bekleyenCho,

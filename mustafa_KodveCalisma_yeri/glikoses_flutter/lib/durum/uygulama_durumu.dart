@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -5,8 +6,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../cekirdek/kritik_bildirim_motoru.dart';
 import '../cekirdek/matematik/glikoz_matematik.dart';
 import '../cekirdek/renk_korlugu_testi.dart';
+import '../cekirdek/ses/akilli_ses_beyni.dart';
 import '../cekirdek/ses/turkce_ses_ayristirici.dart';
 import '../cekirdek/tema/renk_paleti.dart';
 import '../modeller/erisebilirlik_modu.dart';
@@ -39,6 +42,17 @@ class UygulamaDurumu extends ChangeNotifier {
   TakipEdilenHastaOzeti? _takipEdilenHasta;
   String _sonSesAltYazisi = '';
   RenkTestSonucu? _sonRenkTesti;
+
+  final AkilliSesBeyni _sesBeyni = AkilliSesBeyni();
+  String _aktifTakipciId = '';
+  bool _bekleyenKritikBildirimVarMi = false;
+  Timer? _kritikBildirimZamanlayici;
+  DateTime? _sonKritikBildirimZamani;
+  String? _sonKritikBildirimTipi;
+
+  String get aktifTakipciId => _aktifTakipciId;
+  bool get bekleyenKritikBildirimVarMi => _bekleyenKritikBildirimVarMi;
+  bool get dinliyorMu => SesAsistaniServisi.ornek.dinliyor;
 
   KullaniciProfili get profil => _profil;
   List<GlikozKaydi> get kayitlar => List.unmodifiable(_kayitlar);
@@ -88,6 +102,14 @@ class UygulamaDurumu extends ChangeNotifier {
     final hatirlatmaSaat = prefs.getInt('hatirlatma_araligi_saat') ?? 4;
     final alarmSesiTipi = prefs.getString('alarm_sesi_tipi') ?? 'alarm';
     final insulinKullaniyor = prefs.getBool('insulin_kullaniyor') ?? true;
+    final kritikOto = prefs.getBool('kritik_oto_bildirim') ?? false;
+    final kritikKapsam =
+        prefs.getString('kritik_bildirim_kapsami') ?? 'kritik_ve_egilim';
+    final kritikBekleme = prefs.getInt('kritik_bekleme_dk') ?? 15;
+    final asistanTon = prefs.getString('asistan_konusma_tonu') ?? 'samimi';
+    _aktifTakipciId = prefs.getString('aktif_takipci_id') ??
+        'tkp_${DateTime.now().millisecondsSinceEpoch}';
+    await prefs.setString('aktif_takipci_id', _aktifTakipciId);
 
     final aktifId = prefs.getInt('aktif_kullanici_id');
     final kayitli = aktifId != null ? await _db.kullaniciGetirById(aktifId) : null;
@@ -114,6 +136,10 @@ class UygulamaDurumu extends ChangeNotifier {
         standartKoyuTema: standartKoyuTema,
         taramaDeseniAktif: tarama,
         otomatikSesliOkuma: otoSes,
+        kritikOtomatikBildirim: kritikOto,
+        kritikBildirimKapsami: kritikKapsam,
+        kritikBeklemeDakika: kritikBekleme,
+        asistanKonusmaTonu: asistanTon,
       );
       _kayitlar = await _db.glikozKayitlariniGetir(kayitli.id);
     } else {
@@ -267,11 +293,43 @@ class UygulamaDurumu extends ChangeNotifier {
   void testAlarmiCal() {
     HatirlatmaServisi.ornek.testAlarmiPlanla(
       alarmSesiTipi: _profil.alarmSesiTipi,
+      kullaniciAdi: _profil.adSoyad,
       alarmBasladiginda: () {
         _alarmCaliniyorMu = true;
         notifyListeners();
       },
     );
+  }
+
+  /// Kritik değer / ani değişim otomatik yakın bildirimi ayarlarını günceller.
+  Future<void> kritikBildirimAyarlariniGuncelle({
+    bool? kritikOtomatikBildirim,
+    String? kritikBildirimKapsami,
+    int? kritikBeklemeDakika,
+    String? asistanKonusmaTonu,
+  }) async {
+    _profil = _profil.kopyala(
+      kritikOtomatikBildirim: kritikOtomatikBildirim,
+      kritikBildirimKapsami: kritikBildirimKapsami,
+      kritikBeklemeDakika: kritikBeklemeDakika,
+      asistanKonusmaTonu: asistanKonusmaTonu,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('kritik_oto_bildirim', _profil.kritikOtomatikBildirim);
+    await prefs.setString(
+      'kritik_bildirim_kapsami',
+      _profil.kritikBildirimKapsami,
+    );
+    await prefs.setInt('kritik_bekleme_dk', _profil.kritikBeklemeDakika);
+    await prefs.setString('asistan_konusma_tonu', _profil.asistanKonusmaTonu);
+    notifyListeners();
+  }
+
+  /// Bekleyen 5 saniyelik otomatik kritik yakın bildirimini iptal eder.
+  void bekleyenKritikBildirimIptalEt() {
+    _kritikBildirimZamanlayici?.cancel();
+    _bekleyenKritikBildirimVarMi = false;
+    notifyListeners();
   }
 
   Future<void> alarmiSustur() async {
@@ -435,15 +493,51 @@ class UygulamaDurumu extends ChangeNotifier {
       bulutSenkronMu: true,
     );
 
+    final oncekiKayit = _kayitlar.isNotEmpty ? _kayitlar.first : null;
     await _db.glikozKaydiEkle(taslak);
     await BulutTakipServisi.ornek.kaydiSenkronizeEt(
       profil: _profil,
       kayit: taslak,
     );
+    await BulutTakipServisi.ornek.bekleyenBildirimleriSenkronizeEt();
     _kayitlar = await _db.glikozKayitlariniGetir(_profil.kullaniciId);
     await _alarmSayaciniGuncelle();
 
-    if (_profil.otomatikSesliOkuma) {
+    final kritikKarar = KritikBildirimMotoru.degerlendir(
+      yeniKayit: taslak,
+      profil: _profil,
+      oncekiKayit: oncekiKayit,
+      sonBildirimZamani: _sonKritikBildirimZamani,
+      sonBildirimTipi: _sonKritikBildirimTipi,
+    );
+
+    if (kritikKarar.gonderilmeliMi) {
+      _kritikBildirimZamanlayici?.cancel();
+      _bekleyenKritikBildirimVarMi = true;
+      _kritikBildirimZamanlayici = Timer(const Duration(seconds: 5), () async {
+        _bekleyenKritikBildirimVarMi = false;
+        _sonKritikBildirimZamani = DateTime.now();
+        _sonKritikBildirimTipi = kritikKarar.tip;
+        await BulutTakipServisi.ornek.bildirimGonder(
+          eslestirmeKodu: _profil.eslestirmeKodu,
+          tip: kritikKarar.tip,
+          baslik: kritikKarar.baslik,
+          mesaj: kritikKarar.mesaj,
+          seker: taslak.glikozMgDl,
+          tahmin30Dk: taslak.tahmin30Dk,
+          degisimHizi: kritikKarar.degisimHiziMgDlDk ?? 0.0,
+          otomatikMi: true,
+        );
+        notifyListeners();
+      });
+
+      if (_profil.otomatikSesliOkuma) {
+        await sesliOku(
+          'Dikkat! Şeker ${glikozMgDl.round()}, 30 dakika tahmini ${taslak.tahmin30Dk.round()}. '
+          'Yakınınıza otomatik uyarı gönderiyorum; iptal etmek isterseniz iptal et deyin.',
+        );
+      }
+    } else if (_profil.otomatikSesliOkuma) {
       await sesliOku(
         'Kayıt eklendi. Mevcut şeker ${glikozMgDl.round()}, 30 dakika tahmini ${taslak.tahmin30Dk.round()} miligram desilitre, ${taslak.durumEtiketi}.',
       );
@@ -451,6 +545,129 @@ class UygulamaDurumu extends ChangeNotifier {
 
     notifyListeners();
     return _kayitlar.first;
+  }
+
+  /// İnternet varken Gemini API, internet yokken öğrenen yerel motorla
+  /// kullanıcı cümlesini çözer, eylemi uygular ve yanıtı seslendirir.
+  Future<SesliEylemSonucu> akilliSesliKomutIsle(String cumle) async {
+    final takipciler = await BulutTakipServisi.ornek.aktifTakipcileriGetir(
+      _profil.eslestirmeKodu,
+    );
+    final sonuc = await _sesBeyni.cumleyiIsle(
+      cumle: cumle,
+      kullaniciAdi: _profil.adSoyad,
+      yemekKitabi: _yemekKitabi,
+      aktifTakipciAdlari: takipciler.map((t) => '${t.adSoyad} (${t.rol})').toList(),
+      konusmaTonu: _profil.asistanKonusmaTonu,
+      sonSekerMgDl: sonKayit?.glikozMgDl,
+    );
+
+    _yemekKitabi = await _db.yemekKitabiniGetir();
+
+    switch (sonuc.niyet) {
+      case 'iptal_et':
+        bekleyenKritikBildirimIptalEt();
+        break;
+      case 'otomatik_bildirim_ayarla':
+        if (sonuc.bildirimAktifMi != null) {
+          await kritikBildirimAyarlariniGuncelle(
+            kritikOtomatikBildirim: sonuc.bildirimAktifMi,
+          );
+        }
+        break;
+      case 'kontrolcuye_bildir':
+        await BulutTakipServisi.ornek.bildirimGonder(
+          eslestirmeKodu: _profil.eslestirmeKodu,
+          tip: 'manuel_bilgi',
+          baslik: '${_profil.adSoyad} Durum Paylaşımı',
+          mesaj: '${_profil.adSoyad} iyi olduğunu ve durumunu paylaştı.',
+          seker: sonKayit?.glikozMgDl ?? 110.0,
+          tahmin30Dk: sonKayit?.tahmin30Dk ?? 110.0,
+          otomatikMi: false,
+        );
+        break;
+      case 'takipci_listele':
+        final liste = await BulutTakipServisi.ornek.aktifTakipcileriGetir(
+          _profil.eslestirmeKodu,
+        );
+        final mesaj = liste.isEmpty
+            ? 'Şu anda sizi takip eden kimse görünmüyor.'
+            : 'Sizi şu anda ${liste.map((t) => "${t.adSoyad} (${t.rol})").join(", ")} takip ediyor.';
+        await sesliOku(mesaj);
+        return SesliEylemSonucu(niyet: sonuc.niyet, yanitMetni: mesaj);
+      case 'takipci_kaldir':
+        final hedefAd = (sonuc.takipciAdi ?? '').toLowerCase();
+        TakipciBilgisi? eslesen;
+        for (final t in takipciler) {
+          if (hedefAd.isNotEmpty && t.adSoyad.toLowerCase().contains(hedefAd.split(' ').first)) {
+            eslesen = t;
+            break;
+          }
+        }
+        eslesen ??= takipciler.isNotEmpty ? takipciler.first : null;
+        if (eslesen != null) {
+          await BulutTakipServisi.ornek.takipciErisiminiKaldir(
+            eslestirmeKodu: _profil.eslestirmeKodu,
+            takipciId: eslesen.takipciId,
+          );
+        }
+        break;
+      case 'ozet_sor':
+        await sonDurumuSesliOku();
+        return sonuc;
+      case 'mod_degistir':
+        if (sonuc.modAdi != null) {
+          await modDegistir(ErisebilirlikModu.koddanBul(sonuc.modAdi!));
+        }
+        break;
+      case 'alarm_kur':
+        if (sonuc.alarmSaat != null) {
+          await alarmAyarlariniGuncelle(
+            hatirlatmaAktif: true,
+            hatirlatmaAraligiSaat: sonuc.alarmSaat!.clamp(1, 12),
+          );
+        }
+        break;
+      case 'kayit_ekle':
+        if (sonuc.sekerMgDl != null) {
+          await yeniKayitEkle(
+            glikozMgDl: sonuc.sekerMgDl!,
+            karbonhidratG: sonuc.karbonhidratG ?? 0.0,
+            egzersizDk: (sonuc.egzersizDk ?? 0).toDouble(),
+            girisYontemi: 'sesli',
+            notMetni: sonuc.yemekAdi != null
+                ? 'Sesli asistan: ${sonuc.yemekAdi}'
+                : 'Sesli asistan kaydı',
+          );
+          return sonuc;
+        }
+        break;
+    }
+
+    await sesliOku(sonuc.yanitMetni);
+    notifyListeners();
+    return sonuc;
+  }
+
+  /// Gerçek Türkçe mikrofon dinlemesini başlatır.
+  Future<bool> mikrofonDinlemeyiBaslat({
+    required void Function(String metin) onKismiSonuc,
+    required void Function(String metin) onKesinSonuc,
+    void Function(String hata)? onHata,
+  }) async {
+    final basladi = await SesAsistaniServisi.ornek.dinlemeyiBaslat(
+      onKismiSonuc: onKismiSonuc,
+      onKesinSonuc: onKesinSonuc,
+      onHata: onHata,
+    );
+    notifyListeners();
+    return basladi;
+  }
+
+  /// Aktif mikrofon dinlemesini durdurur.
+  Future<void> mikrofonDinlemeyiDurdur() async {
+    await SesAsistaniServisi.ornek.dinlemeyiDurdur();
+    notifyListeners();
   }
 
   /// Sesli metni ayrıştırır; özet veya yemek kitabı sorgusunu yanıtlar.
@@ -490,16 +707,59 @@ class UygulamaDurumu extends ChangeNotifier {
 
   /// Takipçi (doktor/yakın) eşleştirme kodunu yalnızca Firestore'dan doğrular
   /// ve o hastanın izole verisiyle takipçi paneline geçirir.
-  Future<bool> takipciOlarakBaglan(String kod) async {
+  Future<bool> takipciOlarakBaglan(
+    String kod, {
+    String takipciAdi = 'Yakın / Doktor',
+    String takipciRolu = 'Yakın',
+  }) async {
     final hasta = await BulutTakipServisi.ornek.hastaProfiliniGetir(kod);
     if (hasta != null) {
       _takipEdilenHasta = hasta;
       _takipciModuMu = true;
       _girisYapildiMi = true;
+      if (_aktifTakipciId.isEmpty) {
+        _aktifTakipciId = 'tkp_${DateTime.now().millisecondsSinceEpoch}';
+      }
+      await BulutTakipServisi.ornek.takipciKaydet(
+        eslestirmeKodu: hasta.eslestirmeKodu,
+        takipciId: _aktifTakipciId,
+        adSoyad: takipciAdi,
+        rol: takipciRolu,
+      );
       notifyListeners();
       return true;
     }
     return false;
+  }
+
+  /// Hasta profilinden takipçi listesini canlı izlemek için akış döndürür.
+  Stream<List<TakipciBilgisi>> aktifTakipcilerAkisi() {
+    return BulutTakipServisi.ornek.aktifTakipcilerAkisi(
+      _profil.eslestirmeKodu,
+    );
+  }
+
+  /// Hasta seçtiği takipçinin erişimini iptal eder.
+  Future<bool> takipciErisiminiKaldir(String takipciId) {
+    return BulutTakipServisi.ornek.takipciErisiminiKaldir(
+      eslestirmeKodu: _profil.eslestirmeKodu,
+      takipciId: takipciId,
+    );
+  }
+
+  /// Takipçi paneli için canlı bildirim akışı.
+  Stream<List<BulutBildirimKaydi>> takipciBildirimAkisi() {
+    return BulutTakipServisi.ornek.canliBildirimlerAkisi(
+      _takipEdilenHasta?.eslestirmeKodu ?? _profil.eslestirmeKodu,
+    );
+  }
+
+  /// Takipçinin erişiminin hâlâ aktif olup olmadığını canlı izler.
+  Stream<bool> takipciErisimDurumuAkisi() {
+    return BulutTakipServisi.ornek.takipciAktifMiAkisi(
+      _takipEdilenHasta?.eslestirmeKodu ?? _profil.eslestirmeKodu,
+      _aktifTakipciId,
+    );
   }
 
   void takipciModundanCik() {
