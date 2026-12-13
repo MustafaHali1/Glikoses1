@@ -274,6 +274,26 @@ class AyarlarEkrani extends StatelessWidget {
           const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: () async {
+              final onay = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Verileri Temizlemek İstiyor musunuz?'),
+                  content: const Text(
+                    'Bu işlem telefonunuzdaki tüm yerel glikoz ölçüm geçmişini kalıcı olarak silecektir. Emin misiniz?',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(ctx).pop(false),
+                      child: const Text('Vazgeç'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () => Navigator.of(ctx).pop(true),
+                      child: const Text('Evet, Temizle'),
+                    ),
+                  ],
+                ),
+              );
+              if (onay != true) return;
               await durum.verileriSifirla();
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
