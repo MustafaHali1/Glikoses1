@@ -159,59 +159,145 @@ class AnaEkran extends StatelessWidget {
 
           SizedBox(height: motorMu ? 22 : 18),
 
-          // MERKEZ ODAK: %90 Ses Odaklı Mikrofon Alanı
-          InkWell(
-            borderRadius: BorderRadius.circular(24),
-            onTap: () => UygulamaRotalari.git(context, const SesliGirisEkrani()),
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                vertical: motorMu ? 36 : 26,
-                horizontal: 20,
-              ),
-              decoration: BoxDecoration(
-                color: r.birincil,
+          // MERKEZ ODAK: %90 Ses Odaklı Canlı Asistan Kartı
+          Builder(
+            builder: (context) {
+              final acilacak = durum.bekleyenEkraniAlVeTemizle();
+              if (acilacak != null) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (!context.mounted) return;
+                  if (acilacak == 'ayarlar') {
+                    UygulamaRotalari.git(context, const AyarlarEkrani());
+                  } else if (acilacak == 'yemek_kitabi') {
+                    UygulamaRotalari.git(context, const YemekKitabiEkrani());
+                  } else if (acilacak == 'gecmis') {
+                    UygulamaRotalari.git(context, const GecmisOzetEkrani());
+                  } else if (acilacak == 'profil') {
+                    UygulamaRotalari.git(context, const KullaniciProfiliEkrani());
+                  }
+                });
+              }
+
+              final canli = durum.canliSohbetAktif;
+              final dinliyor = durum.dinliyorMu;
+              final konusuyor = durum.konusuyorMu;
+
+              return InkWell(
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: r.kenarlik, width: motorMu ? 3 : 1),
-              ),
-              child: Column(
-                children: [
-                  Container(
-                    width: motorMu ? 84 : 72,
-                    height: motorMu ? 84 : 72,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: r.birincilUzeri.withValues(alpha: 0.18),
-                    ),
-                    child: Icon(
-                      Icons.mic_rounded,
-                      size: 40,
-                      color: r.birincilUzeri,
-                    ),
+                onTap: () {
+                  if (!canli) {
+                    durum.canliSesliSohbetiBaslat();
+                  } else if (konusuyor) {
+                    durum.konusmayiKesVeDinle();
+                  } else {
+                    durum.canliSesliSohbetiDurdur();
+                  }
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    vertical: motorMu ? 32 : 24,
+                    horizontal: 20,
                   ),
-                  const SizedBox(height: 12),
-                  Text(
-                    motorMu
-                        ? 'DOKUN VE KONUŞ\n(Eller Serbest Kayıt)'
-                        : 'Konuşmak İçin Dokunun',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: r.birincilUzeri,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                    ),
+                  decoration: BoxDecoration(
+                    color: canli ? r.vurgu : r.birincil,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: r.kenarlik, width: motorMu ? 3 : 1.5),
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Örn: "Şekerim 145, 60 g karbonhidrat yedim"',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: r.birincilUzeri.withValues(alpha: 0.85),
-                      fontSize: 12.5,
-                    ),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: motorMu ? 84 : 72,
+                        height: motorMu ? 84 : 72,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: r.birincilUzeri.withValues(
+                            alpha: dinliyor ? 0.30 : 0.18,
+                          ),
+                        ),
+                        child: Icon(
+                          dinliyor
+                              ? Icons.graphic_eq_rounded
+                              : (konusuyor
+                                  ? Icons.volume_up_rounded
+                                  : Icons.mic_rounded),
+                          size: 40,
+                          color: r.birincilUzeri,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        !canli
+                            ? (motorMu
+                                ? 'DOKUN VE KONUŞ\n(Eller Serbest Kayıt)'
+                                : 'Konuşmak İçin Dokunun')
+                            : (dinliyor
+                                ? 'Sizi Dinliyorum, Konuşun...'
+                                : (konusuyor
+                                    ? 'Asistan Konuşuyor (Susturmak İçin Dokunun)'
+                                    : 'Canlı Sesli Sohbet Aktif')),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: r.birincilUzeri,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        canli && durum.canliKismiMetin.isNotEmpty
+                            ? '"${durum.canliKismiMetin}"'
+                            : 'Örn: "Şekerim 145, iki tabak mercimek çorbası yedim"',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: r.birincilUzeri.withValues(alpha: 0.90),
+                          fontSize: 13,
+                        ),
+                      ),
+                      if (durum.canliSesHatasi.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          durum.canliSesHatasi,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: r.birincilUzeri,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                      if (canli) ...[
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            if (konusuyor)
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: r.birincilUzeri,
+                                  side: BorderSide(color: r.birincilUzeri),
+                                ),
+                                onPressed: () => durum.konusmayiKesVeDinle(),
+                                icon: const Icon(Icons.hearing_rounded, size: 18),
+                                label: const Text('Sus & Beni Dinle'),
+                              ),
+                            OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: r.birincilUzeri,
+                                side: BorderSide(color: r.birincilUzeri),
+                              ),
+                              onPressed: () => durum.canliSesliSohbetiDurdur(),
+                              icon: const Icon(Icons.stop_circle_outlined, size: 18),
+                              label: const Text('Sohbeti Bitir'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           ),
 
           if (durum.sonSesAltYazisi.isNotEmpty) ...[

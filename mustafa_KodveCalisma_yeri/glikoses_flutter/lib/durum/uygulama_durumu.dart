@@ -53,6 +53,24 @@ class UygulamaDurumu extends ChangeNotifier {
   String get aktifTakipciId => _aktifTakipciId;
   bool get bekleyenKritikBildirimVarMi => _bekleyenKritikBildirimVarMi;
   bool get dinliyorMu => SesAsistaniServisi.ornek.dinliyor;
+  bool get konusuyorMu => SesAsistaniServisi.ornek.konusuyor;
+
+  bool _canliSohbetAktif = false;
+  String _canliKismiMetin = '';
+  String _canliAsistanYaniti = '';
+  String _canliSesHatasi = '';
+  String? _bekleyenAcilacakEkran;
+
+  bool get canliSohbetAktif => _canliSohbetAktif;
+  String get canliKismiMetin => _canliKismiMetin;
+  String get canliAsistanYaniti => _canliAsistanYaniti;
+  String get canliSesHatasi => _canliSesHatasi;
+
+  String? bekleyenEkraniAlVeTemizle() {
+    final e = _bekleyenAcilacakEkran;
+    _bekleyenAcilacakEkran = null;
+    return e;
+  }
 
   KullaniciProfili get profil => _profil;
   List<GlikozKaydi> get kayitlar => List.unmodifiable(_kayitlar);
@@ -565,6 +583,20 @@ class UygulamaDurumu extends ChangeNotifier {
     _yemekKitabi = await _db.yemekKitabiniGetir();
 
     switch (sonuc.niyet) {
+      case 'sustur':
+        await SesAsistaniServisi.ornek.konusmayiDurdur();
+        break;
+      case 'oturum_kapat':
+        _canliSohbetAktif = false;
+        break;
+      case 'koyu_tema_ayarla':
+        if (sonuc.koyuTemaMi != null) {
+          await ayarlariGuncelle(standartKoyuTema: sonuc.koyuTemaMi);
+        }
+        break;
+      case 'ekran_ac':
+        _bekleyenAcilacakEkran = sonuc.ekranAdi;
+        break;
       case 'iptal_et':
         bekleyenKritikBildirimIptalEt();
         break;
@@ -668,6 +700,76 @@ class UygulamaDurumu extends ChangeNotifier {
   Future<void> mikrofonDinlemeyiDurdur() async {
     await SesAsistaniServisi.ornek.dinlemeyiDurdur();
     notifyListeners();
+  }
+
+  /// Gemini Live benzeri kesintisiz eller serbest sesli sohbet döngüsünü başlatır.
+  ///
+  /// Asistan konuşmasını bitirdiği anda mikrofon otomatik olarak yeniden açılır;
+  /// kullanıcı konuşurken veya dokunduğunda asistan anında susup dinlemeye geçer.
+  Future<void> canliSesliSohbetiBaslat() async {
+    _canliSohbetAktif = true;
+    _canliSesHatasi = '';
+    _canliKismiMetin = '';
+    SesAsistaniServisi.ornek.onKonusmaBitti = () {
+      if (_canliSohbetAktif && !SesAsistaniServisi.ornek.dinliyor) {
+        _canliDinlemeTurunuBaslat();
+      }
+    };
+    await _canliDinlemeTurunuBaslat();
+    notifyListeners();
+  }
+
+  /// Asistan o anda konuşuyorsa anında susturur ve dinlemeye geçer (Barge-In).
+  Future<void> konusmayiKesVeDinle() async {
+    await SesAsistaniServisi.ornek.konusmayiDurdur();
+    if (!_canliSohbetAktif) {
+      await canliSesliSohbetiBaslat();
+      return;
+    }
+    await _canliDinlemeTurunuBaslat();
+    notifyListeners();
+  }
+
+  /// Sürekli sesli sohbet oturumunu kapatır.
+  Future<void> canliSesliSohbetiDurdur() async {
+    _canliSohbetAktif = false;
+    SesAsistaniServisi.ornek.onKonusmaBitti = null;
+    await SesAsistaniServisi.ornek.konusmayiDurdur();
+    await SesAsistaniServisi.ornek.dinlemeyiDurdur();
+    notifyListeners();
+  }
+
+  Future<void> _canliDinlemeTurunuBaslat() async {
+    if (!_canliSohbetAktif) return;
+    final basladi = await SesAsistaniServisi.ornek.dinlemeyiBaslat(
+      onKismiSonuc: (metin) {
+        _canliKismiMetin = metin;
+        notifyListeners();
+      },
+      onKesinSonuc: (metin) async {
+        _canliKismiMetin = metin;
+        notifyListeners();
+        final eylem = await akilliSesliKomutIsle(metin);
+        _canliAsistanYaniti = eylem.yanitMetni;
+        if (eylem.niyet == 'oturum_kapat') {
+          _canliSohbetAktif = false;
+          SesAsistaniServisi.ornek.onKonusmaBitti = null;
+        }
+        notifyListeners();
+      },
+      onHata: (hata) {
+        _canliSesHatasi = hata;
+        notifyListeners();
+      },
+    );
+
+    if (!basladi) {
+      _canliSohbetAktif = false;
+      _canliSesHatasi = SesAsistaniServisi.ornek.sonHata.isNotEmpty
+          ? SesAsistaniServisi.ornek.sonHata
+          : 'Mikrofon başlatılamadı.';
+      notifyListeners();
+    }
   }
 
   /// Sesli metni ayrıştırır; özet veya yemek kitabı sorgusunu yanıtlar.

@@ -22,6 +22,7 @@ class SesliEylemSonucu {
   final int? alarmSaat;
   final String? takipciAdi;
   final bool? bildirimAktifMi;
+  final bool? koyuTemaMi;
   final String yanitMetni;
   final bool geminiIleCozuldu;
   final DiyalogBeklentisi sonrakiBeklenti;
@@ -40,6 +41,7 @@ class SesliEylemSonucu {
     this.alarmSaat,
     this.takipciAdi,
     this.bildirimAktifMi,
+    this.koyuTemaMi,
     this.geminiIleCozuldu = false,
     this.sonrakiBeklenti = DiyalogBeklentisi.yok,
     this.bekleyenYemekAdi,
@@ -62,8 +64,16 @@ class AkilliSesBeyni {
   String? _bekleyenYemekAdi;
   double _bekleyenPorsiyon = 1.0;
   String? _oncekiSoru;
+  final List<Map<String, String>> _sohbetGecmisi = [];
 
   DiyalogBeklentisi get aktifBeklenti => _beklenti;
+
+  void _gecmiseEkle(String rol, String metin) {
+    _sohbetGecmisi.add({'rol': rol, 'metin': metin});
+    if (_sohbetGecmisi.length > 6) {
+      _sohbetGecmisi.removeAt(0);
+    }
+  }
 
   void diyalogBaglaminiSifirla() {
     _beklenti = DiyalogBeklentisi.yok;
@@ -89,6 +99,26 @@ class AkilliSesBeyni {
   }) async {
     final temiz = cumle.trim();
     final kucuk = temiz.toLowerCase();
+
+    // Anlık konuşma kesme ("sus / dur / beni dinle") ve kapatma komutları
+    if (kucuk == 'sus' ||
+        kucuk == 'dur' ||
+        kucuk.contains('beni dinle') ||
+        kucuk.contains('sus ve dinle')) {
+      return const SesliEylemSonucu(
+        niyet: 'sustur',
+        yanitMetni: 'Tamam, dinliyorum.',
+      );
+    }
+    if (kucuk == 'kapat' ||
+        kucuk.contains('görüşürüz') ||
+        kucuk.contains('tamam bitti') ||
+        kucuk.contains('sohbeti bitir')) {
+      return const SesliEylemSonucu(
+        niyet: 'oturum_kapat',
+        yanitMetni: 'Görüşürüz, ihtiyacın olduğunda buradayım.',
+      );
+    }
 
     // 0. Çok turlu bekleyen yanıt varsa (ör. bilinmeyen yemeğin KH gramı sorulduysa)
     if (_beklenti == DiyalogBeklentisi.bilinmeyenYemekKhBekleniyor &&
@@ -136,9 +166,12 @@ class AkilliSesBeyni {
         konusmaTonu: konusmaTonu,
         sonSekerMgDl: sonSekerMgDl,
         oncekiAsistanSorusu: _oncekiSoru,
+        sohbetGecmisi: _sohbetGecmisi,
       );
 
       if (geminiYanit != null) {
+        _gecmiseEkle('kullanici', temiz);
+        _gecmiseEkle('asistan', geminiYanit.yanitMetni);
         // Öğrenme köprüsü: çevrimiçi çözülen ifadeyi çevrimdışı motor için kaydet.
         await _db.ogrenilenIfadeKaydet(
           kalipMetni: kucuk,
@@ -182,6 +215,7 @@ class AkilliSesBeyni {
           alarmSaat: geminiYanit.alarmSaat,
           takipciAdi: geminiYanit.takipciAdi,
           bildirimAktifMi: geminiYanit.bildirimAktifMi,
+          koyuTemaMi: geminiYanit.koyuTemaMi,
           yanitMetni: geminiYanit.yanitMetni.isNotEmpty
               ? geminiYanit.yanitMetni
               : 'İsteğiniz işlendi.',

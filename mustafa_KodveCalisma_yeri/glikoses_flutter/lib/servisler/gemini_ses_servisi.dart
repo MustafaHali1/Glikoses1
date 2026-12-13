@@ -19,6 +19,7 @@ class GeminiSesYaniti {
   final int? alarmSaat;
   final String? takipciAdi;
   final bool? bildirimAktifMi;
+  final bool? koyuTemaMi;
   final String yanitMetni;
   final String? eksikBilgiSorusu;
 
@@ -36,6 +37,7 @@ class GeminiSesYaniti {
     this.alarmSaat,
     this.takipciAdi,
     this.bildirimAktifMi,
+    this.koyuTemaMi,
     this.eksikBilgiSorusu,
   });
 
@@ -58,6 +60,8 @@ class GeminiSesYaniti {
       bildirimAktifMi: json['bildirimAktifMi'] is bool
           ? json['bildirimAktifMi'] as bool
           : null,
+      koyuTemaMi:
+          json['koyuTemaMi'] is bool ? json['koyuTemaMi'] as bool : null,
       yanitMetni: (json['yanitMetni'] ?? '').toString(),
       eksikBilgiSorusu: json['eksikBilgiSorusu']?.toString(),
     );
@@ -76,6 +80,7 @@ class GeminiSesYaniti {
         'alarmSaat': alarmSaat,
         'takipciAdi': takipciAdi,
         'bildirimAktifMi': bildirimAktifMi,
+        'koyuTemaMi': koyuTemaMi,
         'yanitMetni': yanitMetni,
         'eksikBilgiSorusu': eksikBilgiSorusu,
       };
@@ -103,6 +108,7 @@ class GeminiSesServisi {
     required String konusmaTonu,
     double? sonSekerMgDl,
     String? oncekiAsistanSorusu,
+    List<Map<String, String>> sohbetGecmisi = const [],
   }) async {
     final anahtar = GizliYapilandirma.geminiApiAnahtari.trim();
     if (anahtar.isEmpty || anahtar == 'BURAYA_GEMINI_API_ANAHTARI_YAZIN') {
@@ -130,7 +136,7 @@ KESİN TIBBİ KURAL: Asla insülin dozu, ilaç değişikliği veya tıbbi tanı 
 
 Yalnızca şu JSON şemasını döndür:
 {
-  "niyet": "kayit_ekle | yemek_sor | ne_olur_simulasyon | ekran_ac | mod_degistir | alarm_kur | otomatik_bildirim_ayarla | kontrolcuye_bildir | takipci_listele | takipci_kaldir | iptal_et | ozet_sor | sohbet",
+  "niyet": "kayit_ekle | yemek_sor | ne_olur_simulasyon | ekran_ac | mod_degistir | koyu_tema_ayarla | alarm_kur | otomatik_bildirim_ayarla | kontrolcuye_bildir | takipci_listele | takipci_kaldir | iptal_et | sustur | oturum_kapat | ozet_sor | sohbet",
   "sekerMgDl": number veya null,
   "karbonhidratG": number veya null,
   "egzersizDk": integer veya null,
@@ -142,10 +148,27 @@ Yalnızca şu JSON şemasını döndür:
   "alarmSaat": integer veya null,
   "takipciAdi": string veya null,
   "bildirimAktifMi": boolean veya null,
-  "yanitMetni": "Kullanıcıya sesli okunacak doğal Türkçe yanıt",
+  "koyuTemaMi": boolean veya null,
+  "yanitMetni": "Kullanıcıya sesli okunacak doğal, kısa ve akıcı Türkçe yanıt",
   "eksikBilgiSorusu": string veya null
 }
 ''';
+
+    final gecmisMesajlar = <Map<String, dynamic>>[
+      for (final m in sohbetGecmisi.take(6))
+        {
+          'role': m['rol'] == 'asistan' ? 'model' : 'user',
+          'parts': [
+            {'text': m['metin'] ?? ''}
+          ],
+        },
+      {
+        'role': 'user',
+        'parts': [
+          {'text': kullaniciCumlesi}
+        ],
+      },
+    ];
 
     final govde = jsonEncode({
       'systemInstruction': {
@@ -153,14 +176,7 @@ Yalnızca şu JSON şemasını döndür:
           {'text': sistemTalimati}
         ],
       },
-      'contents': [
-        {
-          'role': 'user',
-          'parts': [
-            {'text': kullaniciCumlesi}
-          ],
-        }
-      ],
+      'contents': gecmisMesajlar,
       'generationConfig': {
         'temperature': 0.2,
         'responseMimeType': 'application/json',

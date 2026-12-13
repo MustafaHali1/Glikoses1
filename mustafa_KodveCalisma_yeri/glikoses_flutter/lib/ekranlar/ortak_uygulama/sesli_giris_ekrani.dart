@@ -37,9 +37,13 @@ class _SesliGirisEkraniState extends State<SesliGirisEkrani> {
   @override
   void initState() {
     super.initState();
-    if (widget.baslangictaManuelAc) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _manuelFormAc());
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (widget.baslangictaManuelAc) {
+        _manuelFormAc();
+      } else {
+        _dinlemeyiTetikle();
+      }
+    });
   }
 
   @override
