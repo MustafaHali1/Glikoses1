@@ -125,6 +125,8 @@ class UygulamaDurumu extends ChangeNotifier {
         prefs.getString('kritik_bildirim_kapsami') ?? 'kritik_ve_egilim';
     final kritikBekleme = prefs.getInt('kritik_bekleme_dk') ?? 15;
     final asistanTon = prefs.getString('asistan_konusma_tonu') ?? 'samimi';
+    final asistanCinsiyet = prefs.getString('asistan_ses_cinsiyeti') ?? 'kadin';
+    await SesAsistaniServisi.ornek.sesCinsiyetiniAyarla(asistanCinsiyet);
     _aktifTakipciId = prefs.getString('aktif_takipci_id') ??
         'tkp_${DateTime.now().millisecondsSinceEpoch}';
     await prefs.setString('aktif_takipci_id', _aktifTakipciId);
@@ -158,6 +160,7 @@ class UygulamaDurumu extends ChangeNotifier {
         kritikBildirimKapsami: kritikKapsam,
         kritikBeklemeDakika: kritikBekleme,
         asistanKonusmaTonu: asistanTon,
+        asistanSesiCinsiyet: asistanCinsiyet,
       );
       _kayitlar = await _db.glikozKayitlariniGetir(kayitli.id);
     } else {
@@ -344,18 +347,29 @@ class UygulamaDurumu extends ChangeNotifier {
     );
   }
 
+  /// Kullanıcıya Ayarlar'da gösterilecek sıradaki planlı alarm saatleri.
+  List<DateTime> get planliAlarmSaatleri =>
+      HatirlatmaServisi.ornek.planliAlarmSaatleriniHesapla(
+        hatirlatmaAktif: _profil.hatirlatmaAktif,
+        aralikSaat: _profil.hatirlatmaAraligiSaat,
+        bugunkuOlcumSayisi: bugunkuOlcumSayisi(),
+        gunlukMaxBildirim: _profil.gunlukOlcumHedefi,
+      );
+
   /// Kritik değer / ani değişim otomatik yakın bildirimi ayarlarını günceller.
   Future<void> kritikBildirimAyarlariniGuncelle({
     bool? kritikOtomatikBildirim,
     String? kritikBildirimKapsami,
     int? kritikBeklemeDakika,
     String? asistanKonusmaTonu,
+    String? asistanSesiCinsiyet,
   }) async {
     _profil = _profil.kopyala(
       kritikOtomatikBildirim: kritikOtomatikBildirim,
       kritikBildirimKapsami: kritikBildirimKapsami,
       kritikBeklemeDakika: kritikBeklemeDakika,
       asistanKonusmaTonu: asistanKonusmaTonu,
+      asistanSesiCinsiyet: asistanSesiCinsiyet,
     );
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('kritik_oto_bildirim', _profil.kritikOtomatikBildirim);
@@ -365,6 +379,13 @@ class UygulamaDurumu extends ChangeNotifier {
     );
     await prefs.setInt('kritik_bekleme_dk', _profil.kritikBeklemeDakika);
     await prefs.setString('asistan_konusma_tonu', _profil.asistanKonusmaTonu);
+    await prefs.setString(
+      'asistan_ses_cinsiyeti',
+      _profil.asistanSesiCinsiyet,
+    );
+    if (asistanSesiCinsiyet != null) {
+      await SesAsistaniServisi.ornek.sesCinsiyetiniAyarla(asistanSesiCinsiyet);
+    }
     notifyListeners();
   }
 
@@ -602,6 +623,7 @@ class UygulamaDurumu extends ChangeNotifier {
       yemekKitabi: _yemekKitabi,
       aktifTakipciAdlari: takipciler.map((t) => '${t.adSoyad} (${t.rol})').toList(),
       konusmaTonu: _profil.asistanKonusmaTonu,
+      asistanAdi: _profil.asistanAdi,
       sonSekerMgDl: sonKayit?.glikozMgDl,
     );
 

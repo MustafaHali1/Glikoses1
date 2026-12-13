@@ -176,6 +176,40 @@ class AyarlarEkrani extends StatelessWidget {
                 ],
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: durum.renkler.birincil.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: durum.renkler.birincil.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Builder(
+                  builder: (context) {
+                    final saatler = durum.planliAlarmSaatleri;
+                    if (saatler.isEmpty) {
+                      return const Text(
+                        'Bugünkü ölçüm hedefinize ulaştığınız için bekleyen alarm yok.',
+                      );
+                    }
+                    final bicimli = saatler
+                        .map(
+                          (z) =>
+                              '${z.hour.toString().padLeft(2, '0')}:${z.minute.toString().padLeft(2, '0')}',
+                        )
+                        .join('  •  ');
+                    return Text(
+                      'Planlanan Alarm Saatleri:\n$bicimli',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    );
+                  },
+                ),
+              ),
+            ),
           ],
           const Divider(),
           SwitchListTile(
@@ -228,6 +262,34 @@ class AyarlarEkrani extends StatelessWidget {
               ),
             ),
           ],
+          ListTile(
+            title: const Text('Asistan Sesi ve Adı'),
+            subtitle: Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: const [
+                ('kadin', 'Dilvin (Kadın)'),
+                ('erkek', 'Srp (Erkek)'),
+              ]
+                  .map(
+                    (c) => ChoiceChip(
+                      label: Text(c.$2),
+                      selected: p.asistanSesiCinsiyet == c.$1,
+                      onSelected: (_) async {
+                        await durum.kritikBildirimAyarlariniGuncelle(
+                          asistanSesiCinsiyet: c.$1,
+                        );
+                        await durum.sesliOku(
+                          c.$1 == 'erkek'
+                              ? 'Merhaba, ben Srp. Bundan sonra sesli asistanın benim.'
+                              : 'Merhaba, ben Dilvin. Bundan sonra sesli asistanın benim.',
+                        );
+                      },
+                    ),
+                  )
+                  .toList(),
+            ),
+          ),
           ListTile(
             title: const Text('Asistan Konuşma Tonu'),
             subtitle: Wrap(

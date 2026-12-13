@@ -30,6 +30,7 @@ class KullaniciProfili {
     this.kritikBildirimKapsami = 'kritik_ve_egilim',
     this.kritikBeklemeDakika = 15,
     this.asistanKonusmaTonu = 'samimi',
+    this.asistanSesiCinsiyet = 'kadin',
   });
 
   final int kullaniciId;
@@ -68,6 +69,12 @@ class KullaniciProfili {
 
   /// Asistan konuşma tonu: `'samimi'` veya `'resmi'`.
   final String asistanKonusmaTonu;
+
+  /// Asistan ses kişiliği: `'kadin'` (Dilvin) veya `'erkek'` (Srp).
+  final String asistanSesiCinsiyet;
+
+  /// Seçili sese göre aktif asistan adı.
+  String get asistanAdi => asistanSesiCinsiyet == 'erkek' ? 'Srp' : 'Dilvin';
 
   static const KullaniciProfili bos = KullaniciProfili(
     kullaniciId: 0,
@@ -108,6 +115,7 @@ class KullaniciProfili {
     String? kritikBildirimKapsami,
     int? kritikBeklemeDakika,
     String? asistanKonusmaTonu,
+    String? asistanSesiCinsiyet,
   }) {
     return KullaniciProfili(
       kullaniciId: kullaniciId ?? this.kullaniciId,
@@ -138,6 +146,7 @@ class KullaniciProfili {
           kritikBildirimKapsami ?? this.kritikBildirimKapsami,
       kritikBeklemeDakika: kritikBeklemeDakika ?? this.kritikBeklemeDakika,
       asistanKonusmaTonu: asistanKonusmaTonu ?? this.asistanKonusmaTonu,
+      asistanSesiCinsiyet: asistanSesiCinsiyet ?? this.asistanSesiCinsiyet,
     );
   }
 }

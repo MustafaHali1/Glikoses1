@@ -94,6 +94,7 @@ class AkilliSesBeyni {
     required List<YemekOgesi> yemekKitabi,
     required List<String> aktifTakipciAdlari,
     required String konusmaTonu,
+    String asistanAdi = 'Dilvin',
     double? sonSekerMgDl,
     bool cevrimeIciDene = true,
   }) async {
@@ -164,6 +165,7 @@ class AkilliSesBeyni {
         mevcutYemekAdlari: yemekKitabi.map((y) => y.ad).toList(),
         aktifTakipciAdlari: aktifTakipciAdlari,
         konusmaTonu: konusmaTonu,
+        asistanAdi: asistanAdi,
         sonSekerMgDl: sonSekerMgDl,
         oncekiAsistanSorusu: _oncekiSoru,
         sohbetGecmisi: _sohbetGecmisi,

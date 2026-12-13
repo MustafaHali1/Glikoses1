@@ -106,6 +106,7 @@ class GeminiSesServisi {
     required List<String> mevcutYemekAdlari,
     required List<String> aktifTakipciAdlari,
     required String konusmaTonu,
+    String asistanAdi = 'Dilvin',
     double? sonSekerMgDl,
     String? oncekiAsistanSorusu,
     List<Map<String, String>> sohbetGecmisi = const [],
@@ -125,7 +126,7 @@ class GeminiSesServisi {
         : 'Sıcak, samimi ve destekleyici Türkçe kullan (kullanıcının adıyla hitap edebilirsin).';
 
     final sistemTalimati = '''
-Sen GlikoSes diyabet takip uygulamasının Türkçe sesli asistanısın.
+Sen GlikoSes diyabet takip uygulamasının Türkçe sesli asistanı $asistanAdi'sin.
 Kullanıcı adı: $kullaniciAdi. Son glikoz: ${sonSekerMgDl?.round() ?? 'yok'} mg/dL.
 Ton: $tonAciklamasi
 Önceki asistan sorusu: ${oncekiAsistanSorusu ?? 'yok'}.

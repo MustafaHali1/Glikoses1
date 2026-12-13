@@ -75,8 +75,9 @@ class HatirlatmaServisi {
     if (kIsWeb || sesTipi == 'titresim') return;
     if (sesTipi == 'asistan') {
       final ad = kullaniciAdi.trim().isEmpty ? 'Dostum' : kullaniciAdi.trim();
+      final asistan = SesAsistaniServisi.ornek.asistanAdi;
       await SesAsistaniServisi.ornek.sesliOku(
-        'Merhaba $ad, ölçüm zamanın geldi. Şekerini ölçüp bana sesle söylemek ister misin?',
+        'Merhaba $ad, ben $asistan. Ölçüm zamanın geldi, şekerini ölçüp bana sesle söylemek ister misin?',
       );
       return;
     }
@@ -93,6 +94,24 @@ class HatirlatmaServisi {
     try {
       await _sesKanali.invokeMethod('sustur');
     } catch (_) {}
+  }
+
+  /// Kullanıcıya Ayarlar'da gösterilmek üzere sıradaki alarm saatlerini hesaplar.
+  List<DateTime> planliAlarmSaatleriniHesapla({
+    required bool hatirlatmaAktif,
+    required int aralikSaat,
+    required int bugunkuOlcumSayisi,
+    required int gunlukMaxBildirim,
+  }) {
+    if (!hatirlatmaAktif || bugunkuOlcumSayisi >= gunlukMaxBildirim) {
+      return const [];
+    }
+    final kalan = gunlukMaxBildirim - bugunkuOlcumSayisi;
+    final simdi = DateTime.now();
+    return List<DateTime>.generate(
+      kalan,
+      (i) => simdi.add(Duration(hours: aralikSaat * (i + 1))),
+    );
   }
 
   /// Mevcut sayacı sıfırlar ve günlük limite ulaşılmadıysa [aralikSaat] sonrası

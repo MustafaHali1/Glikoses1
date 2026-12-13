@@ -24,6 +24,10 @@ class SesAsistaniServisi {
   bool _sttHazir = false;
   bool _dinliyor = false;
   bool _konusuyor = false;
+  String _aktifCinsiyet = 'kadin';
+
+  /// Aktif asistan adı (`Dilvin` veya `Srp`).
+  String get asistanAdi => _aktifCinsiyet == 'erkek' ? 'Srp' : 'Dilvin';
 
   /// Ekranda alt yazı olarak gösterilen son okunan metin.
   String sonOkunanMetin = '';
@@ -43,33 +47,13 @@ class SesAsistaniServisi {
   /// Konuşma bittiğinde çağrılacak isteğe bağlı geri çağrı.
   VoidCallback? onKonusmaBitti;
 
-  /// TTS motorunu Türkçe (`tr-TR`) ve en doğal ses profiliyle başlatır.
+  /// TTS motorunu Türkçe (`tr-TR`) ve seçili cinsiyete (`Dilvin`/`Srp`) göre başlatır.
   Future<void> _ttsHazirla() async {
     if (_ttsHazir) return;
     try {
       await _tts.setLanguage('tr-TR');
-      await _tts.setPitch(1.0);
       await _tts.awaitSpeakCompletion(true);
-
-      // Cihazda yüksek kaliteli (network / enhanced) Türkçe ses varsa seç.
-      final rawVoices = await _tts.getVoices;
-      if (rawVoices is List) {
-        Map<String, String>? enIyiSes;
-        for (final v in rawVoices) {
-          if (v is! Map) continue;
-          final locale = (v['locale'] ?? '').toString().toLowerCase();
-          final name = (v['name'] ?? '').toString().toLowerCase();
-          if (!locale.startsWith('tr')) continue;
-          enIyiSes ??= {'name': '${v['name']}', 'locale': '${v['locale']}'};
-          if (name.contains('network') || name.contains('enhanced')) {
-            enIyiSes = {'name': '${v['name']}', 'locale': '${v['locale']}'};
-            break;
-          }
-        }
-        if (enIyiSes != null) {
-          await _tts.setVoice(enIyiSes);
-        }
-      }
+      await _sesProfiliniUygula();
 
       _tts.setCompletionHandler(() {
         _konusuyor = false;
@@ -88,6 +72,66 @@ class SesAsistaniServisi {
     } catch (_) {
       _ttsHazir = false;
     }
+  }
+
+  /// Seçilen cinsiyete (`'kadin'` -> Dilvin, `'erkek'` -> Srp) göre
+  /// uygun Türkçe sesi ve ses perdesini ayarlar.
+  Future<void> sesCinsiyetiniAyarla(String cinsiyet) async {
+    _aktifCinsiyet = cinsiyet == 'erkek' ? 'erkek' : 'kadin';
+    await _ttsHazirla();
+    if (_ttsHazir) {
+      await _sesProfiliniUygula();
+    }
+  }
+
+  Future<void> _sesProfiliniUygula() async {
+    try {
+      final erkekMi = _aktifCinsiyet == 'erkek';
+      await _tts.setPitch(erkekMi ? 0.88 : 1.06);
+
+      final rawVoices = await _tts.getVoices;
+      if (rawVoices is List) {
+        final trSesler = <Map<String, String>>[];
+        for (final v in rawVoices) {
+          if (v is! Map) continue;
+          final locale = (v['locale'] ?? '').toString().toLowerCase();
+          if (!locale.startsWith('tr')) continue;
+          trSesler.add({
+            'name': '${v['name']}',
+            'locale': '${v['locale']}',
+            'gender': '${v['gender'] ?? ''}'.toLowerCase(),
+          });
+        }
+        if (trSesler.isNotEmpty) {
+          Map<String, String>? secilen;
+          for (final s in trSesler) {
+            final n = s['name']!.toLowerCase();
+            final g = s['gender']!;
+            if (erkekMi &&
+                (g.contains('male') && !g.contains('female') ||
+                    n.contains('male') && !n.contains('female') ||
+                    n.contains('tmc') ||
+                    n.contains('mfu'))) {
+              secilen = {'name': s['name']!, 'locale': s['locale']!};
+              break;
+            }
+            if (!erkekMi &&
+                (g.contains('female') ||
+                    n.contains('female') ||
+                    n.contains('efu') ||
+                    n.contains('tma'))) {
+              secilen = {'name': s['name']!, 'locale': s['locale']!};
+              break;
+            }
+          }
+          secilen ??= {
+            'name': trSesler.first['name']!,
+            'locale': trSesler.first['locale']!,
+          };
+          await _tts.setVoice(secilen);
+        }
+      }
+    } catch (_) {}
   }
 
   /// Kullanıcıya metni sesli okur ve alt yazı için [sonOkunanMetin]'i günceller.
