@@ -48,6 +48,7 @@ class GlikoSesUygulamasi extends StatelessWidget {
               p.aktifMod,
               renkProfili: p.renkProfili,
               yaziOlcegi: p.yaziOlcegi,
+              standartKoyuTema: p.standartKoyuTema,
             ),
             home: durum.yukleniyor
                 ? const Scaffold(

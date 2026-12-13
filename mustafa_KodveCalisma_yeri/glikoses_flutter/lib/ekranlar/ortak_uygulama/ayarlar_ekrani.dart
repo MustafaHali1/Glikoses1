@@ -21,6 +21,13 @@ class AyarlarEkrani extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (p.aktifMod == ErisebilirlikModu.standart)
+            SwitchListTile(
+              title: const Text('Koyu Tema (Dark Mode)'),
+              subtitle: const Text('Gece kullanımına uygun koyu arduvaz görünüm'),
+              value: p.standartKoyuTema,
+              onChanged: (v) => durum.ayarlariGuncelle(standartKoyuTema: v),
+            ),
           SwitchListTile(
             title: const Text('Otomatik Sesli Okuma'),
             subtitle: const Text('Yeni kayıt ve özetleri otomatik seslendir'),

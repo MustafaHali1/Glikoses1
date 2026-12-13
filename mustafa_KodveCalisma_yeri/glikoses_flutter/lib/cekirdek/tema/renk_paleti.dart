@@ -88,9 +88,27 @@ class RenkPaleti {
   static TemaRenkSeti setGetir(
     ErisebilirlikModu mod, {
     RenkKorluguProfili renkProfili = RenkKorluguProfili.deuteranopi,
+    bool standartKoyuTema = false,
   }) {
     switch (mod) {
       case ErisebilirlikModu.standart:
+        if (standartKoyuTema) {
+          return const TemaRenkSeti(
+            arkaPlan: Color(0xFF0F172A),
+            kartYuzeyi: Color(0xFF1E293B),
+            ikincilYuzey: Color(0xFF334155),
+            birincil: Color(0xFF38BDF8),
+            birincilUzeri: Color(0xFF0F172A),
+            vurgu: Color(0xFF2DD4BF),
+            birincilMetin: Color(0xFFF8FAFC),
+            ikincilMetin: Color(0xFF94A3B8),
+            kenarlik: Color(0xFF334155),
+            normalDurum: Color(0xFF2DD4BF),
+            yuksekDurum: Color(0xFFFBBF24),
+            dusukDurum: Color(0xFFF87171),
+            koyuTemaMi: true,
+          );
+        }
         return const TemaRenkSeti(
           arkaPlan: standartArkaPlan,
           kartYuzeyi: standartKart,

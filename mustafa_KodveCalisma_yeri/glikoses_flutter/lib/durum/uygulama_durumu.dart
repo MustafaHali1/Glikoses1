@@ -55,6 +55,7 @@ class UygulamaDurumu extends ChangeNotifier {
   TemaRenkSeti get renkler => RenkPaleti.setGetir(
         _profil.aktifMod,
         renkProfili: _profil.renkProfili,
+        standartKoyuTema: _profil.standartKoyuTema,
       );
 
   /// En güncel glikoz kaydını döndürür (yoksa null).
@@ -77,6 +78,7 @@ class UygulamaDurumu extends ChangeNotifier {
     final renkKodu = prefs.getString('renk_profili');
     final yaziOlcek = prefs.getDouble('yazi_olcegi') ?? 1.0;
     final sesHizi = prefs.getDouble('ses_hizi') ?? 1.0;
+    final standartKoyuTema = prefs.getBool('standart_koyu_tema') ?? false;
     final tarama = prefs.getBool('tarama_deseni') ?? true;
     final otoSes = prefs.getBool('otomatik_ses') ?? true;
     final yasGrubu = prefs.getString('yas_grubu') ?? 'Yetişkin';
@@ -109,6 +111,7 @@ class UygulamaDurumu extends ChangeNotifier {
         insulinKullaniyorMu: insulinKullaniyor,
         yaziOlcegi: yaziOlcek,
         sesHizi: sesHizi,
+        standartKoyuTema: standartKoyuTema,
         taramaDeseniAktif: tarama,
         otomatikSesliOkuma: otoSes,
       );
@@ -341,6 +344,7 @@ class UygulamaDurumu extends ChangeNotifier {
   Future<void> ayarlariGuncelle({
     double? yaziOlcegi,
     double? sesHizi,
+    bool? standartKoyuTema,
     bool? otomatikSesliOkuma,
     bool? taramaDeseniAktif,
     bool? sesTusuylaBaslat,
@@ -348,6 +352,7 @@ class UygulamaDurumu extends ChangeNotifier {
     _profil = _profil.kopyala(
       yaziOlcegi: yaziOlcegi,
       sesHizi: sesHizi,
+      standartKoyuTema: standartKoyuTema,
       otomatikSesliOkuma: otomatikSesliOkuma,
       taramaDeseniAktif: taramaDeseniAktif,
       sesTusuylaBaslat: sesTusuylaBaslat,
@@ -355,6 +360,7 @@ class UygulamaDurumu extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble('yazi_olcegi', _profil.yaziOlcegi);
     await prefs.setDouble('ses_hizi', _profil.sesHizi);
+    await prefs.setBool('standart_koyu_tema', _profil.standartKoyuTema);
     await prefs.setBool('otomatik_ses', _profil.otomatikSesliOkuma);
     await prefs.setBool('tarama_deseni', _profil.taramaDeseniAktif);
     notifyListeners();

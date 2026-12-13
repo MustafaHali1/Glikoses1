@@ -12,8 +12,13 @@ class UygulamaTemalari {
     ErisebilirlikModu mod, {
     RenkKorluguProfili renkProfili = RenkKorluguProfili.deuteranopi,
     double yaziOlcegi = 1.0,
+    bool standartKoyuTema = false,
   }) {
-    final r = RenkPaleti.setGetir(mod, renkProfili: renkProfili);
+    final r = RenkPaleti.setGetir(
+      mod,
+      renkProfili: renkProfili,
+      standartKoyuTema: standartKoyuTema,
+    );
     final modOlcek = switch (mod) {
       ErisebilirlikModu.azGoren => 1.25 * yaziOlcegi,
       ErisebilirlikModu.motorKisitlilik => 1.12 * yaziOlcegi,

@@ -22,6 +22,7 @@ class KullaniciProfili {
     this.insulinKullaniyorMu = true,
     this.sesHizi = 1.0,
     this.yaziOlcegi = 1.0,
+    this.standartKoyuTema = false,
     this.otomatikSesliOkuma = true,
     this.taramaDeseniAktif = true,
     this.sesTusuylaBaslat = true,
@@ -47,6 +48,7 @@ class KullaniciProfili {
   final bool insulinKullaniyorMu;
   final double sesHizi;
   final double yaziOlcegi;
+  final bool standartKoyuTema;
   final bool otomatikSesliOkuma;
   final bool taramaDeseniAktif;
   final bool sesTusuylaBaslat;
@@ -82,6 +84,7 @@ class KullaniciProfili {
     bool? insulinKullaniyorMu,
     double? sesHizi,
     double? yaziOlcegi,
+    bool? standartKoyuTema,
     bool? otomatikSesliOkuma,
     bool? taramaDeseniAktif,
     bool? sesTusuylaBaslat,
@@ -105,6 +108,7 @@ class KullaniciProfili {
       insulinKullaniyorMu: insulinKullaniyorMu ?? this.insulinKullaniyorMu,
       sesHizi: sesHizi ?? this.sesHizi,
       yaziOlcegi: yaziOlcegi ?? this.yaziOlcegi,
+      standartKoyuTema: standartKoyuTema ?? this.standartKoyuTema,
       otomatikSesliOkuma: otomatikSesliOkuma ?? this.otomatikSesliOkuma,
       taramaDeseniAktif: taramaDeseniAktif ?? this.taramaDeseniAktif,
       sesTusuylaBaslat: sesTusuylaBaslat ?? this.sesTusuylaBaslat,
