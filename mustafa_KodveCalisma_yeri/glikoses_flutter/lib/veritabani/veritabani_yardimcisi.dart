@@ -7,6 +7,7 @@ import 'package:sqflite/sqflite.dart';
 
 import '../modeller/glikoz_kaydi.dart';
 import '../modeller/yemek_ogesi.dart';
+import 'nabih_yemek_verisi.dart';
 
 /// SQLite'tan dönen doğrulanmış kullanıcı hesabı kaydı.
 class KayitliKullanici {
@@ -43,7 +44,7 @@ class VeritabaniYardimcisi {
     final yol = p.join(await getDatabasesPath(), 'glikoses_yerel_v2.db');
     _veritabani = await openDatabase(
       yol,
-      version: 4,
+      version: 5,
       onCreate: (db, version) async => tablolariOlustur(db),
       onUpgrade: (db, oldVersion, newVersion) async {
         if (oldVersion < 2) {
@@ -58,6 +59,9 @@ class VeritabaniYardimcisi {
           }
           if (oldVersion < 4) {
             await _v4EkTablolariOlustur(db);
+          }
+          if (oldVersion < 5) {
+            await _nabihYemekleriniBirlestir(db);
           }
         }
       },
@@ -133,6 +137,23 @@ class VeritabaniYardimcisi {
 
     await _v4EkTablolariOlustur(db);
     await _varsayilanYemekleriEkle(db);
+    await _nabihYemekleriniBirlestir(db);
+  }
+
+  /// Nabih'in 143 yemeklik TürKomp/USDA tablosundan mevcut olmayan öğünleri ekler.
+  static Future<void> _nabihYemekleriniBirlestir(Database db) async {
+    final mevcut = await db.query('yemek_kitabi', columns: ['ad']);
+    final mevcutAdlar = mevcut
+        .map((e) => (e['ad'] as String).trim().toLowerCase())
+        .toSet();
+    final batch = db.batch();
+    for (final y in nabihDogrulanmisYemekler) {
+      if (!mevcutAdlar.contains(y.ad.trim().toLowerCase())) {
+        batch.insert('yemek_kitabi', y.haritaya());
+        mevcutAdlar.add(y.ad.trim().toLowerCase());
+      }
+    }
+    await batch.commit(noResult: true);
   }
 
   /// v4 şema tablolarını (`ogrenilen_ifadeler`, `bekleyen_bildirimler`) oluşturur.

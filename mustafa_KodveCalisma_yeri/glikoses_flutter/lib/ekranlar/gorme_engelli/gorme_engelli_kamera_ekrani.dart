@@ -1,13 +1,55 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../cekirdek/tema/renk_paleti.dart';
 import '../../durum/uygulama_durumu.dart';
+import '../../servisler/gemini_gorsel_servisi.dart';
 
-/// Görme Engelli Modu için OLED siyah, sesli yönlendirmeli ve çift
-/// dokunuşla onaylanan Tabak Kadrajı ekranı.
-class GormeEngelliKameraEkrani extends StatelessWidget {
+/// Görme Engelli Modu için OLED siyah, sesli yönlendirmeli, gerçek kameralı
+/// ve çift dokunuşla onaylanan Tabak Kadrajı ekranı.
+class GormeEngelliKameraEkrani extends StatefulWidget {
   const GormeEngelliKameraEkrani({super.key});
+
+  @override
+  State<GormeEngelliKameraEkrani> createState() =>
+      _GormeEngelliKameraEkraniState();
+}
+
+class _GormeEngelliKameraEkraniState extends State<GormeEngelliKameraEkrani> {
+  final ImagePicker _secici = ImagePicker();
+  final GeminiGorselServisi _gorselServis = GeminiGorselServisi();
+
+  double _choMin = 45;
+  double _choMax = 55;
+  String _ozet = 'Tabak fotoğrafı bekleniyor';
+  bool _fotografCekildi = false;
+
+  Future<void> _kameraylaCekVeAnalizEt() async {
+    final durum = context.read<UygulamaDurumu>();
+    await durum.sesliOku('Kamera açılıyor, lütfen tabağı çekin.');
+    final dosya = await _secici.pickImage(
+      source: ImageSource.camera,
+      maxWidth: 1024,
+      imageQuality: 82,
+    );
+    if (dosya == null) return;
+    final baytlar = await dosya.readAsBytes();
+    final sonuc = await _gorselServis.tabakAnalizEt(baytlar);
+    if (!mounted) return;
+    if (sonuc != null) {
+      setState(() {
+        _choMin = sonuc.minKhG;
+        _choMax = sonuc.maxKhG;
+        _ozet = sonuc.ozetMetni;
+        _fotografCekildi = true;
+      });
+      await durum.sesliOku(
+        '${sonuc.ozetMetni}. Tahmini ${sonuc.minKhG.round()} ile ${sonuc.maxKhG.round()} gram karbonhidrat. '
+        'Kaydetmek için ekrana çift dokunun.',
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,20 +64,19 @@ class GormeEngelliKameraEkrani extends StatelessWidget {
       ),
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          durum.sesliOku(
-            'Tabak kadrajın ortasında. Tahmini 45 ile 55 gram karbonhidrat. '
-            'Eklemek için ekrana çift dokunun.',
-          );
-        },
+        onTap: _kameraylaCekVeAnalizEt,
         onDoubleTap: () async {
+          if (!_fotografCekildi) {
+            await _kameraylaCekVeAnalizEt();
+            return;
+          }
           final mevcut = durum.sonKayit?.glikozMgDl ?? 138;
           await durum.yeniKayitEkle(
             glikozMgDl: mevcut,
-            karbonhidratG: 50,
-            sigmaCho: 2.55,
+            karbonhidratG: (_choMin + _choMax) / 2.0,
+            sigmaCho: (_choMax - _choMin) / 3.92,
             girisYontemi: 'tabak_foto',
-            notMetni: 'Görme engelli sesli tabak kaydı',
+            notMetni: _ozet,
           );
           if (context.mounted) Navigator.of(context).pop();
         },
@@ -53,36 +94,40 @@ class GormeEngelliKameraEkrani extends StatelessWidget {
                       width: 3,
                     ),
                   ),
-                  child: const Column(
+                  child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.center_focus_strong_rounded,
                         color: RenkPaleti.oledKehribar,
                         size: 84,
                       ),
-                      SizedBox(height: 16),
+                      const SizedBox(height: 16),
                       Text(
-                        'Tabak ortalandı\nTahmini: 45 - 55 g Karbonhidrat',
+                        _fotografCekildi
+                            ? '$_ozet\n(${_choMin.round()}–${_choMax.round()} g KH)\n\nKaydetmek için çift dokunun'
+                            : 'Kamerayı açmak için ekrana dokunun',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
-              const Text(
-                'Sesli onay için "Evet" deyin veya ekrana çift dokunun',
+              const SizedBox(height: 18),
+              Text(
+                _fotografCekildi
+                    ? 'Onaylamak için çift dokunun'
+                    : 'Tek dokunuş: Fotoğraf çek • Çift dokunuş: Kaydet',
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   color: RenkPaleti.oledKehribar,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ],

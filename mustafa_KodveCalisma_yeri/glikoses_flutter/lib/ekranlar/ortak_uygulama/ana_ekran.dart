@@ -174,6 +174,8 @@ class AnaEkran extends StatelessWidget {
                     UygulamaRotalari.git(context, const GecmisOzetEkrani());
                   } else if (acilacak == 'profil') {
                     UygulamaRotalari.git(context, const KullaniciProfiliEkrani());
+                  } else if (acilacak == 'kamera') {
+                    UygulamaRotalari.git(context, const TabakFotografiEkrani());
                   }
                 });
               }
