@@ -96,6 +96,7 @@ class AkilliSesBeyni {
     required String konusmaTonu,
     String asistanAdi = 'Dilvin',
     double? sonSekerMgDl,
+    String? sonKayitlarOzeti,
     bool cevrimeIciDene = true,
   }) async {
     final temiz = cumle.trim();
@@ -167,6 +168,7 @@ class AkilliSesBeyni {
         konusmaTonu: konusmaTonu,
         asistanAdi: asistanAdi,
         sonSekerMgDl: sonSekerMgDl,
+        sonKayitlarOzeti: sonKayitlarOzeti,
         oncekiAsistanSorusu: _oncekiSoru,
         sohbetGecmisi: _sohbetGecmisi,
       );
@@ -321,10 +323,14 @@ class AkilliSesBeyni {
       );
     }
 
-    if (kucuk.contains('özet') || kucuk.contains('durumum nasıl')) {
+    if (kucuk.contains('özet') ||
+        kucuk.contains('durumum nasıl') ||
+        kucuk.contains('ne yedim') ||
+        kucuk.contains('son yemek') ||
+        kucuk.contains('son öğün')) {
       return const SesliEylemSonucu(
         niyet: 'ozet_sor',
-        yanitMetni: 'Son ölçümlerinizi özetliyorum.',
+        yanitMetni: 'Son ölçümlerinizi ve öğününüzü özetliyorum.',
       );
     }
 

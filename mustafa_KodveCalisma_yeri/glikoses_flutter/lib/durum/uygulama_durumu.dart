@@ -619,6 +619,13 @@ class UygulamaDurumu extends ChangeNotifier {
     final takipciler = await BulutTakipServisi.ornek.aktifTakipcileriGetir(
       _profil.eslestirmeKodu,
     );
+    final son3Ozet = _kayitlar.take(3).map((k) {
+      final not = (k.notMetni ?? '').trim();
+      return '• ${k.tarihIso.substring(0, 16)}: Şeker ${k.glikozMgDl.round()} mg/dL, '
+          'KH ${k.karbonhidratG.round()} g, Egzersiz ${k.egzersizDk.round()} dk'
+          '${not.isNotEmpty ? ', Not: $not' : ''}';
+    }).join('\n');
+
     final sonuc = await _sesBeyni.cumleyiIsle(
       cumle: cumle,
       kullaniciAdi: _profil.adSoyad,
@@ -627,6 +634,7 @@ class UygulamaDurumu extends ChangeNotifier {
       konusmaTonu: _profil.asistanKonusmaTonu,
       asistanAdi: _profil.asistanAdi,
       sonSekerMgDl: sonKayit?.glikozMgDl,
+      sonKayitlarOzeti: son3Ozet.isEmpty ? 'Henüz kayıt yok' : son3Ozet,
     );
 
     _yemekKitabi = await _db.yemekKitabiniGetir();
@@ -694,8 +702,11 @@ class UygulamaDurumu extends ChangeNotifier {
         }
         break;
       case 'ozet_sor':
-        await sonDurumuSesliOku();
-        return sonuc;
+        if (!sonuc.geminiIleCozuldu || sonuc.yanitMetni.trim().isEmpty) {
+          await sonDurumuSesliOku();
+          return sonuc;
+        }
+        break;
       case 'mod_degistir':
         if (sonuc.modAdi != null) {
           await modDegistir(ErisebilirlikModu.koddanBul(sonuc.modAdi!));
@@ -949,16 +960,20 @@ class UygulamaDurumu extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Son glikoz ve 30 dk eğilim özetini seslendirir.
+  /// Son glikoz, öğün ve 30 dk eğilim özetini seslendirir.
   Future<void> sonDurumuSesliOku() async {
     final son = sonKayit;
     if (son == null) {
-      await sesliOku('Henüz kayıtlı glikoz ölçümü bulunmamaktadır.');
+      await sesliOku('Henüz kayıtlı glikoz ölçümü veya öğün bulunmamaktadır.');
       return;
     }
+    final not = (son.notMetni ?? '').trim();
+    final ogunBilgisi = son.karbonhidratG > 0 || not.isNotEmpty
+        ? ' Son öğün: ${son.karbonhidratG.round()} gram karbonhidrat${not.isNotEmpty ? " ($not)" : ""}.'
+        : '';
     await sesliOku(
       'Son ölçüm ${son.glikozMgDl.round()} miligram desilitre, durum ${son.durumEtiketi}. '
-      '30 dakikalık tahmin ${son.tahmin30Dk.round()} miligram desilitre.',
+      '30 dakikalık tahmin ${son.tahmin30Dk.round()} miligram desilitre.$ogunBilgisi',
     );
   }
 

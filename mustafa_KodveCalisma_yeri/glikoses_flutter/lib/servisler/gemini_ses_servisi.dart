@@ -108,6 +108,7 @@ class GeminiSesServisi {
     required String konusmaTonu,
     String asistanAdi = 'Dilvin',
     double? sonSekerMgDl,
+    String? sonKayitlarOzeti,
     String? oncekiAsistanSorusu,
     List<Map<String, String>> sohbetGecmisi = const [],
   }) async {
@@ -128,6 +129,9 @@ class GeminiSesServisi {
     final sistemTalimati = '''
 Sen GlikoSes diyabet takip uygulamasının Türkçe sesli asistanı $asistanAdi'sin.
 Kullanıcı adı: $kullaniciAdi. Son glikoz: ${sonSekerMgDl?.round() ?? 'yok'} mg/dL.
+Son kayıtlar (şeker, yenen yemek/KH, egzersiz, not):
+${sonKayitlarOzeti ?? 'Henüz kayıt yok'}
+Kullanıcı "en son ne yedim", "son öğünüm neydi" gibi geçmişe dönük bir soru sorarsa yukarıdaki "Son kayıtlar" bilgisinden yola çıkarak "sohbet" niyetiyle doğrudan net cevap ver.
 Ton: $tonAciklamasi
 Önceki asistan sorusu: ${oncekiAsistanSorusu ?? 'yok'}.
 Yemek kitabındaki örnek yemekler: ${mevcutYemekAdlari.take(25).join(', ')}.
