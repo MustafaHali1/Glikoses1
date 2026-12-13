@@ -1,0 +1,11 @@
+README.md
+pyproject.toml
+src/carb_model/__init__.py
+src/carb_model/config.py
+src/carb_model.egg-info/PKG-INFO
+src/carb_model.egg-info/SOURCES.txt
+src/carb_model.egg-info/dependency_links.txt
+src/carb_model.egg-info/top_level.txt
+src/carb_model/nutrition/__init__.py
+src/carb_model/portion/__init__.py
+src/carb_model/recognition/__init__.py

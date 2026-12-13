@@ -1,0 +1,144 @@
+class_name,portion_g_min,portion_g_max,density_g_per_cm3,typical_height_cm,raw_to_cooked_factor,serving_note
+apple_pie,110,160,0.90,3.2,1.00,1 slice (1/8 pie)
+baby_back_ribs,180,300,0.90,3.2,0.75,half rack
+baklava,70,130,1.08,2.8,1.00,2-3 pieces
+beef_carpaccio,80,130,0.90,3.2,1.00,appetizer plate
+beef_tartare,100,160,0.90,3.2,1.00,single serving
+beet_salad,150,230,0.65,3.5,1.00,side or starter salad
+beignets,80,140,0.45,3.5,1.00,3 pieces
+bibimbap,350,500,0.88,4.0,1.00,1 bowl
+bread_pudding,130,200,0.90,3.2,1.00,1 serving
+breakfast_burrito,220,340,0.90,3.2,1.00,1 burrito
+bruschetta,90,150,0.65,2.5,1.00,2-3 slices
+caesar_salad,180,280,0.45,4.0,1.00,1 plate
+cannoli,70,120,0.90,3.2,1.00,1-2 pieces
+caprese_salad,140,220,0.75,2.5,1.00,1 starter plate
+carrot_cake,110,170,0.85,4.5,1.00,1 slice
+ceviche,140,220,0.90,3.2,1.00,1 serving
+cheesecake,110,170,1.05,4.0,1.00,1 slice
+cheese_plate,90,160,0.90,3.2,1.00,assorted serving
+chicken_curry,220,340,0.90,3.2,1.00,1 bowl without rice
+chicken_quesadilla,180,280,0.90,3.2,1.00,1 quesadilla
+chicken_wings,150,250,0.90,3.2,0.75,6-8 wings
+chocolate_cake,100,160,0.82,4.5,1.00,1 slice
+chocolate_mousse,90,150,0.90,3.2,1.00,1 cup
+churros,80,140,0.50,2.5,1.00,3-4 pieces
+clam_chowder,240,350,1.02,4.0,1.00,1 bowl
+club_sandwich,220,320,0.90,3.2,1.00,1 whole sandwich
+crab_cakes,120,180,0.90,3.2,1.00,2 cakes
+creme_brulee,110,160,1.05,2.5,1.00,1 ramekin
+croque_madame,200,290,0.90,3.2,1.00,1 sandwich
+cup_cakes,60,110,0.90,3.2,1.00,1 cupcake
+deviled_eggs,80,130,0.90,3.2,1.00,3-4 halves
+donuts,60,110,0.42,3.5,1.00,1-2 donuts
+dumplings,140,220,0.90,3.2,1.00,6-8 pieces
+edamame,100,160,0.90,3.2,1.00,1 small bowl
+eggs_benedict,200,300,0.90,3.2,1.00,2 halves
+escargots,80,130,0.90,3.2,1.00,6 pieces
+falafel,120,190,0.90,3.2,1.00,4-6 pieces
+filet_mignon,170,250,0.90,3.2,0.75,6-8 oz steak
+fish_and_chips,260,380,0.90,3.2,1.00,1 plate
+foie_gras,60,100,0.90,3.2,1.00,starter portion
+french_fries,110,180,0.45,3.0,0.60,medium serving
+french_onion_soup,240,340,1.00,4.0,1.00,1 bowl
+french_toast,140,220,0.90,3.2,1.00,2 slices
+fried_calamari,130,200,0.90,3.2,1.00,appetizer plate
+fried_rice,220,340,0.85,3.8,2.50,1 plate/bowl
+frozen_yogurt,120,200,0.72,4.0,1.00,1 cup
+garlic_bread,70,120,0.55,2.5,1.00,2-3 slices
+gnocchi,200,300,0.90,3.2,2.00,1 plate
+greek_salad,180,280,0.55,4.0,1.00,1 bowl
+grilled_cheese_sandwich,140,210,0.90,3.2,1.00,1 sandwich
+grilled_salmon,150,230,0.90,3.2,0.75,1 fillet
+guacamole,80,140,0.90,3.2,1.00,1 small bowl
+gyoza,130,200,0.90,3.2,1.00,6 pieces
+hamburger,180,280,0.90,3.2,1.00,1 burger
+hot_and_sour_soup,240,340,1.00,4.0,1.00,1 bowl
+hot_dog,110,170,0.90,3.2,1.00,1 hot dog
+huevos_rancheros,220,320,0.90,3.2,1.00,1 plate
+hummus,90,150,0.90,3.2,2.20,1 small bowl
+ice_cream,100,170,0.65,4.0,1.00,2 scoops
+lasagna,240,350,0.90,3.2,1.00,1 square serving
+lobster_bisque,220,320,1.02,4.0,1.00,1 bowl
+lobster_roll_sandwich,170,250,0.90,3.2,1.00,1 roll
+macaroni_and_cheese,220,330,0.90,3.2,2.00,1 bowl
+macarons,40,80,0.55,2.2,1.00,3-4 cookies
+miso_soup,200,280,1.00,3.8,1.00,1 bowl
+mussels,220,340,0.90,3.2,1.00,1 bowl with shells
+nachos,180,280,0.50,3.5,1.00,shareable/plate serving
+omelette,150,230,0.90,3.2,1.00,2-3 egg omelette
+onion_rings,100,160,0.45,3.0,1.00,1 side order
+oysters,100,180,0.90,3.2,1.00,6 oysters
+pad_thai,260,380,0.90,3.2,2.00,1 plate
+paella,260,380,0.88,3.0,2.50,1 plate
+pancakes,140,220,0.90,3.2,1.00,2-3 pancakes
+panna_cotta,110,160,1.02,3.5,1.00,1 serving
+peking_duck,150,240,0.90,3.2,0.75,1 serving
+pho,380,550,0.95,5.0,1.00,1 large bowl
+pizza,200,340,0.70,1.8,1.00,2-3 slices
+pork_chop,160,240,0.90,3.2,0.75,1 chop
+poutine,240,360,0.90,3.2,0.60,1 bowl
+prime_rib,200,300,0.90,3.2,0.75,1 slice
+pulled_pork_sandwich,200,290,0.90,3.2,1.00,1 sandwich
+ramen,380,550,0.95,5.0,1.00,1 large bowl
+ravioli,200,300,0.90,3.2,2.00,1 plate
+red_velvet_cake,100,160,0.82,4.5,1.00,1 slice
+risotto,220,330,0.92,3.0,2.50,1 plate
+samosa,100,170,0.90,3.2,1.00,2 pieces
+sashimi,100,160,0.90,3.2,1.00,6-8 slices
+scallops,120,180,0.90,3.2,1.00,4-6 scallops
+seaweed_salad,100,160,0.60,3.0,1.00,1 small bowl
+shrimp_and_grits,240,350,0.90,3.2,1.00,1 bowl
+spaghetti_bolognese,250,360,0.90,3.2,2.00,1 plate
+spaghetti_carbonara,230,330,0.90,3.2,2.00,1 plate
+spring_rolls,100,170,0.90,3.2,1.00,2-3 rolls
+steak,180,280,0.90,3.2,0.75,1 steak
+strawberry_shortcake,110,170,0.90,3.2,1.00,1 serving
+sushi,160,250,0.90,3.2,1.00,6-8 pieces
+tacos,160,250,0.65,3.5,1.00,2-3 tacos
+takoyaki,140,210,0.90,3.2,1.00,6 balls
+tiramisu,110,170,0.88,4.0,1.00,1 slice
+tuna_tartare,100,160,0.90,3.2,1.00,1 starter
+waffles,130,210,0.90,3.2,1.00,1-2 waffles
+asure,200,300,1.08,3.8,1.00,1 bowl
+biber_dolmasi,200,300,0.90,3.2,0.85,2-3 stuffed peppers
+borek,130,220,0.90,3.2,1.00,1-2 slices
+cig_kofte,120,200,0.95,2.8,1.60,4-6 pieces
+enginar,160,240,0.90,3.2,0.85,1-2 artichokes
+et_sote,180,260,0.98,3.0,0.75,1 plate
+gozleme,180,270,0.65,1.5,1.00,1 gozleme
+hamsi,150,230,0.90,3.2,0.75,1 plate
+hunkar_begendi,220,320,1.02,3.2,1.00,1 plate
+icli_kofte,140,220,0.90,3.2,1.60,2-3 pieces
+ispanak,180,260,0.92,2.8,0.85,1 plate
+izmir_kofte,220,320,1.00,3.5,1.00,1 plate
+karniyarik,200,300,0.90,3.2,0.85,1-2 stuffed eggplants
+kebap,180,280,0.90,3.2,0.75,1 portion
+kisir,150,240,0.82,3.2,1.60,1 plate
+kuru_fasulye,220,320,1.02,3.5,2.20,1 bowl/plate
+lahmacun,150,240,0.65,1.2,1.00,1-2 lahmacun
+lokum,40,80,1.28,2.2,1.00,3-5 pieces
+manti,200,300,0.90,3.2,2.00,1 plate
+mucver,130,200,0.90,3.2,1.00,3-4 fritters
+pirinc_pilavi,170,270,0.85,4.0,2.50,1 plate/bowl
+simit,90,130,0.58,2.8,1.00,1 simit
+taze_fasulye,180,260,0.95,3.2,0.85,1 plate
+yaprak_sarma,140,220,0.90,3.2,0.85,6-8 pieces
+maklube,280,400,0.9,4.0,2.50,1 plate
+kabsa,280,420,0.88,4.0,2.50,1 plate
+mandi,280,420,0.88,4.0,2.50,1 plate
+shawarma,180,280,0.85,3.5,0.75,1 wrap/plate
+mujaddara,220,330,0.92,3.5,2.20,1 plate
+fatteh,240,360,0.92,3.8,1.00,1 bowl
+mutabbal,100,160,1.02,2.2,1.00,1 small plate
+baba_ganoush,100,160,1.0,2.2,1.00,1 small plate
+freekeh,200,300,0.88,3.5,2.50,1 plate
+ouzi,240,350,0.9,4.0,2.50,1 serving
+shakriyeh,220,320,1.02,3.5,1.00,1 bowl without rice
+mulukhiyah,220,320,0.98,3.5,0.85,1 bowl without rice
+kibbeh_bil_laban,240,350,1.02,3.8,1.00,1 bowl
+kibbeh_siniyeh,160,250,1.05,3.0,1.00,1 square slice
+sheikh_al_mahshi,220,320,1.0,3.5,0.85,2-3 pieces
+kunafa,120,190,1.05,2.8,1.00,1 piece
+qatayef,100,160,0.95,2.5,1.00,2 pieces
+halawet_el_jibn,100,160,1.08,2.5,1.00,3-4 pieces
