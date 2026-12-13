@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../bilesenler/glikoses_logo.dart';
 import '../../cekirdek/rotalar/uygulama_rotalari.dart';
 import '../../durum/uygulama_durumu.dart';
 import '../kontrolcu/takipci_eslestirme_ekrani.dart';
@@ -62,6 +63,85 @@ class _GirisEkraniState extends State<GirisEkrani> {
     await UygulamaRotalari.kokOlarakGit(context, const AnaKabukEkrani());
   }
 
+  Future<void> _sifreSifirlamaAc() async {
+    final epostaK = TextEditingController(text: _epostaKontrol.text.trim());
+    final dogrulamaK = TextEditingController();
+    final yeniSifreK = TextEditingController();
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Şifre Sıfırla'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Hesabınızı doğrulamak için kayıtlı e-postanızı ve Ad Soyad (veya 6 haneli kodunuzu) girin.',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: epostaK,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Kayıtlı E-posta',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: dogrulamaK,
+                decoration: const InputDecoration(
+                  labelText: 'Ad Soyad veya 6 Haneli Kod',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: yeniSifreK,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Yeni Şifre (en az 6 karakter)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Vazgeç'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              final ok = await context.read<UygulamaDurumu>().sifreSifirla(
+                    eposta: epostaK.text,
+                    dogrulamaBilgisi: dogrulamaK.text,
+                    yeniSifre: yeniSifreK.text,
+                  );
+              if (!ctx.mounted) return;
+              Navigator.of(ctx).pop();
+              if (!mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    ok
+                        ? 'Şifreniz sıfırlandı. Yeni şifrenizle giriş yapabilirsiniz.'
+                        : 'Bilgiler eşleşmedi veya yeni şifre 6 karakterden kısa.',
+                  ),
+                ),
+              );
+            },
+            child: const Text('Şifreyi Güncelle'),
+          ),
+        ],
+      ),
+    );
+    epostaK.dispose();
+    dogrulamaK.dispose();
+    yeniSifreK.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final r = context.watch<UygulamaDurumu>().renkler;
@@ -83,7 +163,7 @@ class _GirisEkraniState extends State<GirisEkrani> {
                 ),
                 child: Column(
                   children: [
-                    Icon(Icons.graphic_eq_rounded, size: 52, color: r.birincil),
+                    GlikoSesLogo(renkler: r, boyut: 68),
                     const SizedBox(height: 12),
                     Text(
                       'GlikoSes',
@@ -103,9 +183,9 @@ class _GirisEkraniState extends State<GirisEkrani> {
                 controller: _epostaKontrol,
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
-                  labelText: 'E-posta Adresi',
-                  hintText: 'ornek@eposta.com',
-                  prefixIcon: Icon(Icons.email_outlined),
+                  labelText: 'E-posta veya Kullanıcı Adı (Ad Soyad)',
+                  hintText: 'ornek@eposta.com veya Ahmet Yılmaz',
+                  prefixIcon: Icon(Icons.person_outline),
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -119,7 +199,14 @@ class _GirisEkraniState extends State<GirisEkrani> {
                   border: OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 20),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _sifreSifirlamaAc,
+                  child: const Text('Şifremi Unuttum / Sıfırla'),
+                ),
+              ),
+              const SizedBox(height: 12),
               ElevatedButton.icon(
                 onPressed: _yukleniyor ? null : _girisYap,
                 icon: const Icon(Icons.login),

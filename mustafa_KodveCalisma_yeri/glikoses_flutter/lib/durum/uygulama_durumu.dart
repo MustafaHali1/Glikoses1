@@ -235,6 +235,31 @@ class UygulamaDurumu extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Unutulan şifreyi e-posta + (Ad Soyad veya 6 Haneli Kod) ile sıfırlar.
+  Future<bool> sifreSifirla({
+    required String eposta,
+    required String dogrulamaBilgisi,
+    required String yeniSifre,
+  }) {
+    return _db.sifreSifirla(
+      eposta: eposta,
+      dogrulamaBilgisi: dogrulamaBilgisi,
+      yeniSifre: yeniSifre,
+    );
+  }
+
+  /// Oturumu açık kullanıcının şifresini değiştirir.
+  Future<bool> sifreDegistir({
+    required String mevcutSifre,
+    required String yeniSifre,
+  }) {
+    return _db.sifreDegistir(
+      kullaniciId: _profil.kullaniciId,
+      mevcutSifre: mevcutSifre,
+      yeniSifre: yeniSifre,
+    );
+  }
+
   /// Aktif erişilebilirlik modunu değiştirir ve kalıcı kaydeder.
   Future<void> modDegistir(ErisebilirlikModu yeniMod) async {
     _profil = _profil.kopyala(aktifMod: yeniMod);

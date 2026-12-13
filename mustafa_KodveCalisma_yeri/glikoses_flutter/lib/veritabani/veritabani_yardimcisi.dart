@@ -225,17 +225,17 @@ class VeritabaniYardimcisi {
     );
   }
 
-  /// E-posta ve SHA-256 şifre özetiyle kullanıcıyı doğrular.
+  /// E-posta veya Ad Soyad ve SHA-256 şifre özetiyle kullanıcıyı doğrular.
   Future<KayitliKullanici?> kullaniciDogrula({
     required String eposta,
     required String sifre,
   }) async {
     final db = await veritabani;
-    final temizEposta = eposta.trim().toLowerCase();
+    final temiz = eposta.trim().toLowerCase();
     final satirlar = await db.query(
       'kullanicilar',
-      where: 'eposta = ? AND sifre_hash = ?',
-      whereArgs: [temizEposta, sifreOzetle(sifre)],
+      where: '(LOWER(eposta) = ? OR LOWER(ad_soyad) = ?) AND sifre_hash = ?',
+      whereArgs: [temiz, temiz, sifreOzetle(sifre)],
     );
     if (satirlar.isEmpty) return null;
     final s = satirlar.first;
@@ -246,6 +246,57 @@ class VeritabaniYardimcisi {
       diyabetTipi: s['diyabet_tipi'] as String,
       eslestirmeKodu: s['eslestirme_kodu'] as String,
     );
+  }
+
+  /// E-posta + (Ad Soyad veya 6 Haneli Kod) doğrulamasıyla unutulan şifreyi sıfırlar.
+  Future<bool> sifreSifirla({
+    required String eposta,
+    required String dogrulamaBilgisi,
+    required String yeniSifre,
+  }) async {
+    if (yeniSifre.length < 6) return false;
+    final db = await veritabani;
+    final temizEposta = eposta.trim().toLowerCase();
+    final temizDogrulama = dogrulamaBilgisi.trim().toLowerCase();
+    final satirlar = await db.query(
+      'kullanicilar',
+      where:
+          'LOWER(eposta) = ? AND (LOWER(ad_soyad) = ? OR eslestirme_kodu = ?)',
+      whereArgs: [temizEposta, temizDogrulama, dogrulamaBilgisi.trim()],
+      limit: 1,
+    );
+    if (satirlar.isEmpty) return false;
+    await db.update(
+      'kullanicilar',
+      {'sifre_hash': sifreOzetle(yeniSifre)},
+      where: 'id = ?',
+      whereArgs: [satirlar.first['id']],
+    );
+    return true;
+  }
+
+  /// Oturumu açık kullanıcının mevcut şifresini doğrulayıp yeni şifre belirler.
+  Future<bool> sifreDegistir({
+    required int kullaniciId,
+    required String mevcutSifre,
+    required String yeniSifre,
+  }) async {
+    if (yeniSifre.length < 6) return false;
+    final db = await veritabani;
+    final satirlar = await db.query(
+      'kullanicilar',
+      where: 'id = ? AND sifre_hash = ?',
+      whereArgs: [kullaniciId, sifreOzetle(mevcutSifre)],
+      limit: 1,
+    );
+    if (satirlar.isEmpty) return false;
+    await db.update(
+      'kullanicilar',
+      {'sifre_hash': sifreOzetle(yeniSifre)},
+      where: 'id = ?',
+      whereArgs: [kullaniciId],
+    );
+    return true;
   }
 
   /// Kimlik numarasına göre kullanıcı hesabını döndürür.

@@ -272,6 +272,74 @@ class AyarlarEkrani extends StatelessWidget {
             },
           ),
           const SizedBox(height: 16),
+          ListTile(
+            leading: const Icon(Icons.lock_reset_outlined),
+            title: const Text('Şifre Değiştir'),
+            subtitle: const Text('Mevcut hesap şifrenizi güncelleyin'),
+            onTap: () async {
+              final mevcutK = TextEditingController();
+              final yeniK = TextEditingController();
+              await showDialog<void>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Şifre Değiştir'),
+                  content: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      TextField(
+                        controller: mevcutK,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Mevcut Şifre',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      TextField(
+                        controller: yeniK,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Yeni Şifre (en az 6 karakter)',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ],
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      child: const Text('Vazgeç'),
+                    ),
+                    ElevatedButton(
+                      onPressed: () async {
+                        final ok = await durum.sifreDegistir(
+                          mevcutSifre: mevcutK.text,
+                          yeniSifre: yeniK.text,
+                        );
+                        if (!ctx.mounted) return;
+                        Navigator.of(ctx).pop();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ok
+                                    ? 'Şifreniz başarıyla güncellendi.'
+                                    : 'Mevcut şifre hatalı veya yeni şifre 6 karakterden kısa.',
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                      child: const Text('Kaydet'),
+                    ),
+                  ],
+                ),
+              );
+              mevcutK.dispose();
+              yeniK.dispose();
+            },
+          ),
+          const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () async {
               final onay = await showDialog<bool>(
