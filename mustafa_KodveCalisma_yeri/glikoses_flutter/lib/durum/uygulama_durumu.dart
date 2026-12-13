@@ -619,11 +619,18 @@ class UygulamaDurumu extends ChangeNotifier {
     final takipciler = await BulutTakipServisi.ornek.aktifTakipcileriGetir(
       _profil.eslestirmeKodu,
     );
-    final son3Ozet = _kayitlar.take(3).map((k) {
+    final sinir = DateTime.now().subtract(const Duration(hours: 24));
+    final son24Saat = _kayitlar.where((k) {
+      final t = DateTime.tryParse(k.tarihIso);
+      return t != null && !t.isBefore(sinir);
+    }).take(30);
+
+    final sonGunOzeti = son24Saat.map((k) {
       final not = (k.notMetni ?? '').trim();
-      return '• ${k.tarihIso.substring(0, 16)}: Şeker ${k.glikozMgDl.round()} mg/dL, '
+      final saat = k.tarihIso.length >= 16 ? k.tarihIso.substring(11, 16) : '';
+      return '• Saat $saat: Şeker ${k.glikozMgDl.round()} mg/dL, '
           'KH ${k.karbonhidratG.round()} g, Egzersiz ${k.egzersizDk.round()} dk'
-          '${not.isNotEmpty ? ', Not: $not' : ''}';
+          '${not.isNotEmpty ? ', Öğün/Not: $not' : ''}';
     }).join('\n');
 
     final sonuc = await _sesBeyni.cumleyiIsle(
@@ -634,7 +641,8 @@ class UygulamaDurumu extends ChangeNotifier {
       konusmaTonu: _profil.asistanKonusmaTonu,
       asistanAdi: _profil.asistanAdi,
       sonSekerMgDl: sonKayit?.glikozMgDl,
-      sonKayitlarOzeti: son3Ozet.isEmpty ? 'Henüz kayıt yok' : son3Ozet,
+      sonKayitlarOzeti:
+          sonGunOzeti.isEmpty ? 'Son 24 saatte kayıt yok' : sonGunOzeti,
     );
 
     _yemekKitabi = await _db.yemekKitabiniGetir();

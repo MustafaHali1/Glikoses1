@@ -129,9 +129,9 @@ class GeminiSesServisi {
     final sistemTalimati = '''
 Sen GlikoSes diyabet takip uygulamasının Türkçe sesli asistanı $asistanAdi'sin.
 Kullanıcı adı: $kullaniciAdi. Son glikoz: ${sonSekerMgDl?.round() ?? 'yok'} mg/dL.
-Son kayıtlar (şeker, yenen yemek/KH, egzersiz, not):
-${sonKayitlarOzeti ?? 'Henüz kayıt yok'}
-Kullanıcı "en son ne yedim", "son öğünüm neydi" gibi geçmişe dönük bir soru sorarsa yukarıdaki "Son kayıtlar" bilgisinden yola çıkarak "sohbet" niyetiyle doğrudan net cevap ver.
+Son 24 saatteki tüm kayıtlar (saat, şeker, yenen yemek/KH, egzersiz, not):
+${sonKayitlarOzeti ?? 'Son 24 saatte kayıt yok'}
+Kullanıcı "sabah kahvaltıda ne yedim", "bugün öğlen ne yaptım", "en son ne yedim" gibi gün içi geçmişe dönük bir soru sorarsa yukarıdaki saatli listeden bakarak "sohbet" niyetiyle doğrudan net cevap ver.
 Ton: $tonAciklamasi
 Önceki asistan sorusu: ${oncekiAsistanSorusu ?? 'yok'}.
 Yemek kitabındaki örnek yemekler: ${mevcutYemekAdlari.take(25).join(', ')}.
