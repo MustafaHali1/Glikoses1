@@ -105,7 +105,7 @@ class _GormeEngelliKameraEkraniState extends State<GormeEngelliKameraEkrani> {
                       const SizedBox(height: 16),
                       Text(
                         _fotografCekildi
-                            ? '$_ozet\n(${_choMin.round()}–${_choMax.round()} g KH)\n\nKaydetmek için çift dokunun'
+                            ? '$_ozet\n(~${_choMin.round()}–${_choMax.round()} g KH)\n\nKaydetmek için çift dokunun'
                             : 'Kamerayı açmak için ekrana dokunun',
                         textAlign: TextAlign.center,
                         style: const TextStyle(

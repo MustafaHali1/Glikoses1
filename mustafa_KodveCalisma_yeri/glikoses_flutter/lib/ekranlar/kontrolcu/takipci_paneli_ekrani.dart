@@ -283,7 +283,7 @@ class TakipciPaneliEkrani extends StatelessWidget {
                   child: ListTile(
                     title: Text('${k.glikozMgDl.round()} mg/dL — ${k.durumEtiketi}'),
                     subtitle: Text(
-                      'KH: ${k.karbonhidratG.round()}g • Egzersiz: ${k.egzersizDk.round()} dk',
+                      'KH: ~${k.karbonhidratG.round()}g • Egzersiz: ${k.egzersizDk.round()} dk',
                     ),
                     trailing: DurumRozeti(glikozMgDl: k.glikozMgDl, renkler: r),
                   ),

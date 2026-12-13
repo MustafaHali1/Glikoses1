@@ -343,7 +343,7 @@ class _SesliGirisEkraniState extends State<SesliGirisEkrani> {
                       ),
                       Chip(
                         label: Text(
-                          'Karbonhidrat: ${_sonuc?.karbonhidratG.round() ?? 0} g',
+                          'Karbonhidrat: ~${_sonuc?.karbonhidratG.round() ?? 0} g',
                         ),
                       ),
                       Chip(

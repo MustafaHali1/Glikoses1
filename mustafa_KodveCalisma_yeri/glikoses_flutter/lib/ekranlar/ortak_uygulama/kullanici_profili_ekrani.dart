@@ -75,7 +75,7 @@ class KullaniciProfiliEkrani extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text('Ortalama Glikoz: ${ist['ortalama']} mg/dL'),
                   Text(
-                    'Son Öğün (KH): ${son?.karbonhidratG.round() ?? 0} g'
+                    'Son Öğün (KH): ~${son?.karbonhidratG.round() ?? 0} g'
                     '${(son?.notMetni ?? '').isNotEmpty ? ' (${son!.notMetni})' : ''}',
                   ),
                   Text('Son Egzersiz: ${son?.egzersizDk.round() ?? 0} dk (${son?.egzersizYogunlugu ?? 'orta'})'),

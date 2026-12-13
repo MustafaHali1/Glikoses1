@@ -65,7 +65,7 @@ class GecmisOzetEkrani extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 subtitle: Text(
-                  'KH: ${k.karbonhidratG.round()}g | Egzersiz: ${k.egzersizDk.round()} dk'
+                  'KH: ~${k.karbonhidratG.round()}g | Egzersiz: ${k.egzersizDk.round()} dk'
                   '${k.notMetni.isNotEmpty ? ' • ${k.notMetni}' : ''}',
                 ),
                 trailing: DurumRozeti(glikozMgDl: k.glikozMgDl, renkler: r),

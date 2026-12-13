@@ -172,7 +172,7 @@ class _TabakFotografiEkraniState extends State<TabakFotografiEkrani> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${_choMin.round()} - ${_choMax.round()} g Karbonhidrat',
+                      '~${_choMin.round()} - ${_choMax.round()} g Karbonhidrat',
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     const SizedBox(height: 6),

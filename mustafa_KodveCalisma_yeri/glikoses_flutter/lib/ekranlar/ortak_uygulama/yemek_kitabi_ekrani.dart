@@ -155,7 +155,7 @@ class _YemekKitabiEkraniState extends State<YemekKitabiEkrani> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
-                                '${y.karbonhidratG.round()} g KH',
+                                '~${y.karbonhidratG.round()} g KH',
                                 style: TextStyle(
                                   color: r.birincil,
                                   fontWeight: FontWeight.w700,
@@ -195,7 +195,7 @@ class _YemekKitabiEkraniState extends State<YemekKitabiEkrani> {
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                          '${y.ad} (${y.karbonhidratG.round()} g) eklendi.',
+                                          '${y.ad} (~${y.karbonhidratG.round()} g) eklendi.',
                                         ),
                                       ),
                                     );
