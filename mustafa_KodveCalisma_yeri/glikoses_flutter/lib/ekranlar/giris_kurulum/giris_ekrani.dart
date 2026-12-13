@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../bilesenler/diyalog_buton_satiri.dart';
 import '../../bilesenler/glikoses_logo.dart';
 import '../../cekirdek/rotalar/uygulama_rotalari.dart';
 import '../../durum/uygulama_durumu.dart';
@@ -108,12 +109,11 @@ class _GirisEkraniState extends State<GirisEkrani> {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Vazgeç'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
+          DiyalogButonSatiri(
+            iptalMetni: 'Vazgeç',
+            onayMetni: 'Şifreyi Güncelle',
+            onIptal: () => Navigator.of(ctx).pop(),
+            onOnay: () async {
               final ok = await context.read<UygulamaDurumu>().sifreSifirla(
                     eposta: epostaK.text,
                     dogrulamaBilgisi: dogrulamaK.text,
@@ -132,7 +132,6 @@ class _GirisEkraniState extends State<GirisEkrani> {
                 ),
               );
             },
-            child: const Text('Şifreyi Güncelle'),
           ),
         ],
       ),

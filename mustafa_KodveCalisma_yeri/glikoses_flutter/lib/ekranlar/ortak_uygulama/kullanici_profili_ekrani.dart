@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../bilesenler/diyalog_buton_satiri.dart';
 import '../../cekirdek/rotalar/uygulama_rotalari.dart';
 import '../../durum/uygulama_durumu.dart';
 import '../../servisler/bulut_takip_servisi.dart';
@@ -171,15 +172,13 @@ class KullaniciProfiliEkrani extends StatelessWidget {
                                           '${t.adSoyad} (${t.rol}) artık canlı glikoz verilerinizi göremeyecek. Emin misiniz?',
                                         ),
                                         actions: [
-                                          TextButton(
-                                            onPressed: () =>
+                                          DiyalogButonSatiri(
+                                            iptalMetni: 'Vazgeç',
+                                            onayMetni: 'Evet, Çıkar',
+                                            onIptal: () =>
                                                 Navigator.of(ctx).pop(false),
-                                            child: const Text('Vazgeç'),
-                                          ),
-                                          ElevatedButton(
-                                            onPressed: () =>
+                                            onOnay: () =>
                                                 Navigator.of(ctx).pop(true),
-                                            child: const Text('Evet, Çıkar'),
                                           ),
                                         ],
                                       ),

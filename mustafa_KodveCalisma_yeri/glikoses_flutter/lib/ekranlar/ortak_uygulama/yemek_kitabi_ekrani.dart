@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../bilesenler/diyalog_buton_satiri.dart';
 import '../../durum/uygulama_durumu.dart';
 import '../../modeller/erisebilirlik_modu.dart';
 import '../../modeller/yemek_ogesi.dart';
@@ -48,12 +49,11 @@ class _YemekKitabiEkraniState extends State<YemekKitabiEkrani> {
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('İptal'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
+          DiyalogButonSatiri(
+            iptalMetni: 'İptal',
+            onayMetni: 'Kaydet',
+            onIptal: () => Navigator.of(ctx).pop(),
+            onOnay: () async {
               if (adK.text.trim().isEmpty) return;
               await context.read<UygulamaDurumu>().yemekKitabinaEkle(
                     YemekOgesi(
@@ -66,7 +66,6 @@ class _YemekKitabiEkraniState extends State<YemekKitabiEkrani> {
                   );
               if (ctx.mounted) Navigator.of(ctx).pop();
             },
-            child: const Text('Kaydet'),
           ),
         ],
       ),

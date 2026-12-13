@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../bilesenler/diyalog_buton_satiri.dart';
 import '../../durum/uygulama_durumu.dart';
 import '../../modeller/erisebilirlik_modu.dart';
 import '../giris_kurulum/mod_secimi_ekrani.dart';
@@ -306,12 +307,11 @@ class AyarlarEkrani extends StatelessWidget {
                     ],
                   ),
                   actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: const Text('Vazgeç'),
-                    ),
-                    ElevatedButton(
-                      onPressed: () async {
+                    DiyalogButonSatiri(
+                      iptalMetni: 'Vazgeç',
+                      onayMetni: 'Kaydet',
+                      onIptal: () => Navigator.of(ctx).pop(),
+                      onOnay: () async {
                         final ok = await durum.sifreDegistir(
                           mevcutSifre: mevcutK.text,
                           yeniSifre: yeniK.text,
@@ -330,7 +330,6 @@ class AyarlarEkrani extends StatelessWidget {
                           );
                         }
                       },
-                      child: const Text('Kaydet'),
                     ),
                   ],
                 ),
@@ -350,13 +349,11 @@ class AyarlarEkrani extends StatelessWidget {
                     'Bu işlem telefonunuzdaki tüm yerel glikoz ölçüm geçmişini kalıcı olarak silecektir. Emin misiniz?',
                   ),
                   actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(false),
-                      child: const Text('Vazgeç'),
-                    ),
-                    ElevatedButton(
-                      onPressed: () => Navigator.of(ctx).pop(true),
-                      child: const Text('Evet, Temizle'),
+                    DiyalogButonSatiri(
+                      iptalMetni: 'Vazgeç',
+                      onayMetni: 'Evet, Temizle',
+                      onIptal: () => Navigator.of(ctx).pop(false),
+                      onOnay: () => Navigator.of(ctx).pop(true),
                     ),
                   ],
                 ),
