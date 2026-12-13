@@ -60,7 +60,7 @@ class KullaniciProfili {
     hedefUst: 180.0,
     eslestirmeKodu: '',
     aktifMod: ErisebilirlikModu.standart,
-    renkProfili: RenkKorluguProfili.deuteranopi,
+    renkProfili: RenkKorluguProfili.normal,
   );
 
   KullaniciProfili kopyala({

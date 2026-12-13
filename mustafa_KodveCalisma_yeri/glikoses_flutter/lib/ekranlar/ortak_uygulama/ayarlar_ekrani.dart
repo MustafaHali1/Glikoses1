@@ -27,18 +27,20 @@ class AyarlarEkrani extends StatelessWidget {
             value: p.otomatikSesliOkuma,
             onChanged: (v) => durum.ayarlariGuncelle(otomatikSesliOkuma: v),
           ),
-          SwitchListTile(
-            title: const Text('Grafiklerde Tarama Deseni (///)'),
-            subtitle: const Text('Renk körlüğü için desen ve şekil desteği'),
-            value: p.taramaDeseniAktif,
-            onChanged: (v) => durum.ayarlariGuncelle(taramaDeseniAktif: v),
-          ),
-          SwitchListTile(
-            title: const Text('Fiziksel Ses Tuşuyla Başlatma'),
-            subtitle: const Text('Görme engelli hızlı ses asistanı kısayolu'),
-            value: p.sesTusuylaBaslat,
-            onChanged: (v) => durum.ayarlariGuncelle(sesTusuylaBaslat: v),
-          ),
+          if (p.aktifMod == ErisebilirlikModu.renkKorlugu)
+            SwitchListTile(
+              title: const Text('Grafiklerde Tarama Deseni (///)'),
+              subtitle: const Text('Renk körlüğü için desen ve şekil desteği'),
+              value: p.taramaDeseniAktif,
+              onChanged: (v) => durum.ayarlariGuncelle(taramaDeseniAktif: v),
+            ),
+          if (p.aktifMod == ErisebilirlikModu.gormeEngelli)
+            SwitchListTile(
+              title: const Text('Fiziksel Ses Tuşuyla Başlatma'),
+              subtitle: const Text('Görme engelli hızlı ses asistanı kısayolu'),
+              value: p.sesTusuylaBaslat,
+              onChanged: (v) => durum.ayarlariGuncelle(sesTusuylaBaslat: v),
+            ),
           const Divider(),
           ListTile(
             title: const Text('Sesli Asistan Hızı'),
@@ -167,16 +169,17 @@ class AyarlarEkrani extends StatelessWidget {
             ),
           ],
           const Divider(),
-          ListTile(
-            leading: const Icon(Icons.palette_outlined),
-            title: const Text('Mini Renk Görme Testini Başlat'),
-            subtitle: Text('Aktif Profil: ${p.renkProfili.baslik}'),
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const RenkKorluguTestEkrani()),
-              );
-            },
-          ),
+          if (p.aktifMod == ErisebilirlikModu.renkKorlugu)
+            ListTile(
+              leading: const Icon(Icons.palette_outlined),
+              title: const Text('Mini Renk Görme Testini Başlat'),
+              subtitle: Text('Aktif Profil: ${p.renkProfili.baslik}'),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const RenkKorluguTestEkrani()),
+                );
+              },
+            ),
           ListTile(
             leading: const Icon(Icons.accessibility_new_rounded),
             title: const Text('Erişilebilirlik Modunu Değiştir'),

@@ -82,6 +82,6 @@ enum RenkKorluguProfili {
     for (final profil in values) {
       if (profil.kod == kod) return profil;
     }
-    return RenkKorluguProfili.deuteranopi;
+    return RenkKorluguProfili.normal;
   }
 }
