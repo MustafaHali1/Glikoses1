@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../cekirdek/rotalar/uygulama_rotalari.dart';
 import '../../durum/uygulama_durumu.dart';
 import '../giris_kurulum/giris_ekrani.dart';
+import '../giris_kurulum/hizli_kurulum_testi_ekrani.dart';
 import '../giris_kurulum/mod_secimi_ekrani.dart';
 import '../kontrolcu/takipci_paneli_ekrani.dart';
 import 'ayarlar_ekrani.dart';
@@ -52,7 +53,7 @@ class KullaniciProfiliEkrani extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
               subtitle: Text(
-                '${p.diyabetTipi} • Hedef: ${p.hedefAlt.round()}-${p.hedefUst.round()} mg/dL',
+                '${p.diyabetTipi} (${p.yasGrubu}) • Hedef: ${p.hedefAlt.round()}-${p.hedefUst.round()} mg/dL • Günde ${p.gunlukOlcumHedefi} Ölçüm',
               ),
             ),
           ),
@@ -130,6 +131,14 @@ class KullaniciProfiliEkrani extends StatelessWidget {
             },
             icon: const Icon(Icons.menu_book_outlined),
             label: const Text('Yemek Kitabı (KH Rehberi)'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () {
+              UygulamaRotalari.git(context, const HizliKurulumTestiEkrani());
+            },
+            icon: const Icon(Icons.tune_rounded),
+            label: const Text('Kişisel Rutin & Hatırlatma Ayarla'),
           ),
           const SizedBox(height: 10),
           ElevatedButton.icon(

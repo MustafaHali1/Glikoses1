@@ -84,6 +84,11 @@ class UygulamaDurumu extends ChangeNotifier {
     final sesHizi = prefs.getDouble('ses_hizi') ?? 1.0;
     final tarama = prefs.getBool('tarama_deseni') ?? true;
     final otoSes = prefs.getBool('otomatik_ses') ?? true;
+    final yasGrubu = prefs.getString('yas_grubu') ?? 'Yetişkin';
+    final gunlukHedef = prefs.getInt('gunluk_olcum_hedefi') ?? 4;
+    final hatirlatmaAktif = prefs.getBool('hatirlatma_aktif') ?? true;
+    final hatirlatmaSaat = prefs.getInt('hatirlatma_araligi_saat') ?? 4;
+    final insulinKullaniyor = prefs.getBool('insulin_kullaniyor') ?? true;
     _girisYapildiMi = prefs.getBool('giris_yapildi') ?? false;
 
     _profil = _profil.kopyala(
@@ -92,6 +97,11 @@ class UygulamaDurumu extends ChangeNotifier {
       eslestirmeKodu: kod,
       aktifMod: ErisebilirlikModu.koddanBul(modKodu),
       renkProfili: RenkKorluguProfili.koddanBul(renkKodu),
+      yasGrubu: yasGrubu,
+      gunlukOlcumHedefi: gunlukHedef,
+      hatirlatmaAktif: hatirlatmaAktif,
+      hatirlatmaAraligiSaat: hatirlatmaSaat,
+      insulinKullaniyorMu: insulinKullaniyor,
       yaziOlcegi: yaziOlcek,
       sesHizi: sesHizi,
       taramaDeseniAktif: tarama,
@@ -161,6 +171,95 @@ class UygulamaDurumu extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('aktif_mod', yeniMod.kod);
     notifyListeners();
+  }
+
+  /// Kişiselleştirilmiş kurulum sihirbazından gelen rutin & hedef bilgilerini kaydeder.
+  Future<void> kisiselKurulumKaydet({
+    required String yasGrubu,
+    required int gunlukOlcumHedefi,
+    required bool hatirlatmaAktif,
+    required int hatirlatmaAraligiSaat,
+    required bool insulinKullaniyorMu,
+    required double hedefAlt,
+    required double hedefUst,
+  }) async {
+    _profil = _profil.kopyala(
+      yasGrubu: yasGrubu,
+      gunlukOlcumHedefi: gunlukOlcumHedefi,
+      hatirlatmaAktif: hatirlatmaAktif,
+      hatirlatmaAraligiSaat: hatirlatmaAraligiSaat,
+      insulinKullaniyorMu: insulinKullaniyorMu,
+      hedefAlt: hedefAlt,
+      hedefUst: hedefUst,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('yas_grubu', yasGrubu);
+    await prefs.setInt('gunluk_olcum_hedefi', gunlukOlcumHedefi);
+    await prefs.setBool('hatirlatma_aktif', hatirlatmaAktif);
+    await prefs.setInt('hatirlatma_araligi_saat', hatirlatmaAraligiSaat);
+    await prefs.setBool('insulin_kullaniyor', insulinKullaniyorMu);
+    await BulutTakipServisi.ornek.profiliSenkronizeEt(_profil);
+    notifyListeners();
+  }
+
+  /// Bugün yapılan ölçüm sayısını döndürür.
+  int bugunkuOlcumSayisi() {
+    final simdi = DateTime.now();
+    return _kayitlar.where((k) {
+      final t = DateTime.tryParse(k.tarihIso);
+      if (t == null) return false;
+      return t.year == simdi.year && t.month == simdi.month && t.day == simdi.day;
+    }).length;
+  }
+
+  /// Kullanıcının günlük ölçüm hedefine ve son ölçüm zamanına göre
+  /// anlaşılır, kullanıcı dostu hatırlatma bilgisi üretir.
+  ({bool uyariVarMi, String baslik, String aciklama}) gunlukHatirlatmaDurumu() {
+    final bugun = bugunkuOlcumSayisi();
+    final hedef = _profil.gunlukOlcumHedefi;
+    final son = sonKayit;
+
+    if (son == null) {
+      return (
+        uyariVarMi: true,
+        baslik: 'Bugün Henüz Ölçüm Yapmadınız',
+        aciklama:
+            'Günlük $hedef ölçüm hedefiniz için ilk şeker kaydınızı sesle veya yazıyla ekleyebilirsiniz.',
+      );
+    }
+
+    final sonTarih = DateTime.tryParse(son.tarihIso);
+    final gecenSaat = sonTarih != null
+        ? DateTime.now().difference(sonTarih).inMinutes / 60.0
+        : 0.0;
+
+    if (_profil.hatirlatmaAktif && gecenSaat >= _profil.hatirlatmaAraligiSaat) {
+      final saatStr = gecenSaat.floor();
+      final dkStr = ((gecenSaat - saatStr) * 60).round();
+      return (
+        uyariVarMi: true,
+        baslik: 'Ölçüm Zamanı Geldi ($bugun / $hedef)',
+        aciklama:
+            'Son ölçümünüzün üzerinden $saatStr saat $dkStr dakika geçti. '
+            'Hedefiniz olan günde $hedef ölçüme ulaşmak için yeni ölçüm yapmanız önerilir.',
+      );
+    }
+
+    if (bugun < hedef) {
+      final kalan = hedef - bugun;
+      return (
+        uyariVarMi: false,
+        baslik: 'Günlük Takip: $bugun / $hedef Ölçüm',
+        aciklama:
+            'Bugünkü hedefinize ulaşmak için $kalan ölçüm daha kaldı. Takibiniz düzenli ilerliyor.',
+      );
+    }
+
+    return (
+      uyariVarMi: false,
+      baslik: 'Günlük Hedef Tamamlandı ($bugun / $hedef)',
+      aciklama: 'Bugün planladığınız tüm ölçümleri tamamladınız. Harika gidiyorsunuz.',
+    );
   }
 
   /// Kullanıcı ayarlarını günceller.

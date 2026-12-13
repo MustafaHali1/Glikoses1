@@ -30,6 +30,7 @@ class AnaEkran extends StatelessWidget {
     final mod = durum.profil.aktifMod;
     final son = durum.sonKayit;
     final motorMu = mod == ErisebilirlikModu.motorKisitlilik;
+    final hatirlatma = durum.gunlukHatirlatmaDurumu();
 
     return Scaffold(
       appBar: AppBar(
@@ -54,6 +55,59 @@ class AnaEkran extends StatelessWidget {
       body: ListView(
         padding: EdgeInsets.all(motorMu ? 20 : 16),
         children: [
+          // Günlük Ölçüm Hedefi & Akıllı Hatırlatma Kartı
+          Card(
+            color: hatirlatma.uyariVarMi
+                ? r.yuksekDurum.withValues(alpha: 0.12)
+                : r.kartYuzeyi,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+              side: BorderSide(
+                color: hatirlatma.uyariVarMi ? r.yuksekDurum : r.kenarlik,
+                width: hatirlatma.uyariVarMi ? 1.8 : 1.0,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Icon(
+                    hatirlatma.uyariVarMi
+                        ? Icons.notifications_active_outlined
+                        : Icons.task_alt_rounded,
+                    color: hatirlatma.uyariVarMi ? r.yuksekDurum : r.normalDurum,
+                    size: 28,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          hatirlatma.baslik,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          hatirlatma.aciklama,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Hatırlatmayı Sesli Dinle',
+                    icon: const Icon(Icons.volume_up_outlined),
+                    onPressed: () => durum.sesliOku(
+                      '${hatirlatma.baslik}. ${hatirlatma.aciklama}',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+
           // Üst kompakt özet kartı
           Card(
             child: Padding(

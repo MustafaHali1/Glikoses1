@@ -11,6 +11,11 @@ class KullaniciProfili {
     required this.eslestirmeKodu,
     required this.aktifMod,
     required this.renkProfili,
+    this.yasGrubu = 'Yetişkin',
+    this.gunlukOlcumHedefi = 4,
+    this.hatirlatmaAktif = true,
+    this.hatirlatmaAraligiSaat = 4,
+    this.insulinKullaniyorMu = true,
     this.sesHizi = 1.0,
     this.yaziOlcegi = 1.0,
     this.otomatikSesliOkuma = true,
@@ -27,6 +32,11 @@ class KullaniciProfili {
   final String eslestirmeKodu;
   final ErisebilirlikModu aktifMod;
   final RenkKorluguProfili renkProfili;
+  final String yasGrubu;
+  final int gunlukOlcumHedefi;
+  final bool hatirlatmaAktif;
+  final int hatirlatmaAraligiSaat;
+  final bool insulinKullaniyorMu;
   final double sesHizi;
   final double yaziOlcegi;
   final bool otomatikSesliOkuma;
@@ -51,6 +61,11 @@ class KullaniciProfili {
     String? eslestirmeKodu,
     ErisebilirlikModu? aktifMod,
     RenkKorluguProfili? renkProfili,
+    String? yasGrubu,
+    int? gunlukOlcumHedefi,
+    bool? hatirlatmaAktif,
+    int? hatirlatmaAraligiSaat,
+    bool? insulinKullaniyorMu,
     double? sesHizi,
     double? yaziOlcegi,
     bool? otomatikSesliOkuma,
@@ -65,6 +80,11 @@ class KullaniciProfili {
       eslestirmeKodu: eslestirmeKodu ?? this.eslestirmeKodu,
       aktifMod: aktifMod ?? this.aktifMod,
       renkProfili: renkProfili ?? this.renkProfili,
+      yasGrubu: yasGrubu ?? this.yasGrubu,
+      gunlukOlcumHedefi: gunlukOlcumHedefi ?? this.gunlukOlcumHedefi,
+      hatirlatmaAktif: hatirlatmaAktif ?? this.hatirlatmaAktif,
+      hatirlatmaAraligiSaat: hatirlatmaAraligiSaat ?? this.hatirlatmaAraligiSaat,
+      insulinKullaniyorMu: insulinKullaniyorMu ?? this.insulinKullaniyorMu,
       sesHizi: sesHizi ?? this.sesHizi,
       yaziOlcegi: yaziOlcegi ?? this.yaziOlcegi,
       otomatikSesliOkuma: otomatikSesliOkuma ?? this.otomatikSesliOkuma,
