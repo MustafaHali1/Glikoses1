@@ -587,7 +587,8 @@ class UygulamaDurumu extends ChangeNotifier {
           .timeout(const Duration(seconds: 3), onTimeout: () {}),
     );
     _kayitlar = await _db.glikozKayitlariniGetir(_profil.kullaniciId);
-    await _alarmSayaciniGuncelle();
+    // Alarm yeniden kurulumu sesli geri bildirimi geciktirmesin diye arka planda çalışır.
+    unawaited(_alarmSayaciniGuncelle());
 
     final kritikKarar = KritikBildirimMotoru.degerlendir(
       yeniKayit: taslak,
@@ -636,9 +637,12 @@ class UygulamaDurumu extends ChangeNotifier {
   /// İnternet varken Gemini API, internet yokken öğrenen yerel motorla
   /// kullanıcı cümlesini çözer, eylemi uygular ve yanıtı seslendirir.
   Future<SesliEylemSonucu> akilliSesliKomutIsle(String cumle) async {
-    final takipciler = await BulutTakipServisi.ornek
-        .aktifTakipcileriGetir(_profil.eslestirmeKodu)
-        .timeout(const Duration(milliseconds: 450), onTimeout: () => const []);
+    final kucukCumle = cumle.toLowerCase();
+    final takipciler = kucukCumle.contains('takip')
+        ? await BulutTakipServisi.ornek
+            .aktifTakipcileriGetir(_profil.eslestirmeKodu)
+            .timeout(const Duration(milliseconds: 450), onTimeout: () => const [])
+        : const <TakipciBilgisi>[];
     final sinir = DateTime.now().subtract(const Duration(hours: 24));
     final son24Saat = _kayitlar.where((k) {
       final t = DateTime.tryParse(k.tarihIso);
@@ -665,7 +669,9 @@ class UygulamaDurumu extends ChangeNotifier {
           sonGunOzeti.isEmpty ? 'Son 24 saatte kayıt yok' : sonGunOzeti,
     );
 
-    _yemekKitabi = await _db.yemekKitabiniGetir();
+    if (sonuc.yemekAdi != null) {
+      _yemekKitabi = await _db.yemekKitabiniGetir();
+    }
 
     switch (sonuc.niyet) {
       case 'sustur':

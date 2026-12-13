@@ -165,7 +165,7 @@ class AkilliSesBeyni {
       var internetVar = false;
       try {
         final lookup = await InternetAddress.lookup('generativelanguage.googleapis.com')
-            .timeout(const Duration(milliseconds: 450));
+            .timeout(const Duration(milliseconds: 250));
         internetVar = lookup.isNotEmpty && lookup.first.rawAddress.isNotEmpty;
       } catch (_) {
         internetVar = false;

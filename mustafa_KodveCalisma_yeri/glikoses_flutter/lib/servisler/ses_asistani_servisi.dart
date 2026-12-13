@@ -222,7 +222,7 @@ class SesAsistaniServisi {
     void Function(String hata)? onHata,
     void Function()? onDurdu,
     Duration dinlemeSuresi = const Duration(seconds: 20),
-    Duration duraklamaSuresi = const Duration(milliseconds: 1600),
+    Duration duraklamaSuresi = const Duration(seconds: 4),
   }) async {
     sonHata = '';
     _aktifHataGeriCagrisi = onHata;

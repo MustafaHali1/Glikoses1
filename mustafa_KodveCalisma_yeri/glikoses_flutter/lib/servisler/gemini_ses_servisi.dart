@@ -185,7 +185,10 @@ Yalnızca şu JSON şemasını döndür:
       'contents': gecmisMesajlar,
       'generationConfig': {
         'temperature': 0.2,
+        'maxOutputTokens': 240,
         'responseMimeType': 'application/json',
+        if (GizliYapilandirma.geminiModel.contains('2.5'))
+          'thinkingConfig': {'thinkingBudget': 0},
       },
     });
 
@@ -196,7 +199,7 @@ Yalnızca şu JSON şemasını döndür:
             headers: {'Content-Type': 'application/json'},
             body: govde,
           )
-          .timeout(const Duration(seconds: 7));
+          .timeout(const Duration(seconds: 4));
 
       if (yanit.statusCode != 200) return null;
 
