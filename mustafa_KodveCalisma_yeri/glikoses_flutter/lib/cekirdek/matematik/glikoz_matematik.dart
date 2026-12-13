@@ -84,6 +84,18 @@ class GlikozMatematikMotoru {
 
   static const GlikozParametreleri varsayilan = GlikozParametreleri();
 
+  /// Kişinin vücut ağırlığına (kg) göre glikoz dağılım hacmi (70 / kilo)
+  /// ve egzersiz tüketim katsayısını uyarlar. Tıbbi doz önerisi içermez.
+  static GlikozParametreleri kiloIleParametreUyarla(double kiloKg) {
+    final guvenliKilo = kiloKg.clamp(35.0, 180.0);
+    final dagilimOrani = 70.0 / guvenliKilo;
+    return GlikozParametreleri(
+      isf: varsayilan.isf * dagilimOrani,
+      icr: varsayilan.icr,
+      kE: varsayilan.kE * (guvenliKilo / 70.0),
+    );
+  }
+
   /// Egzersiz süresi (dk) ve yoğunluğunu MET-saat fazlasına çevirir.
   ///
   /// Formül: E = (sureDk / 60) * (MET - 1)

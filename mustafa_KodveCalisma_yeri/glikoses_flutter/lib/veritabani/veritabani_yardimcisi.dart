@@ -43,13 +43,18 @@ class VeritabaniYardimcisi {
     final yol = p.join(await getDatabasesPath(), 'glikoses_yerel_v2.db');
     _veritabani = await openDatabase(
       yol,
-      version: 2,
+      version: 3,
       onCreate: (db, version) async => tablolariOlustur(db),
       onUpgrade: (db, oldVersion, newVersion) async {
-        await db.execute('DROP TABLE IF EXISTS glikoz_kayitlari');
-        await db.execute('DROP TABLE IF EXISTS yemek_kitabi');
-        await db.execute('DROP TABLE IF EXISTS kullanicilar');
-        await tablolariOlustur(db);
+        if (oldVersion < 2) {
+          await db.execute('DROP TABLE IF EXISTS glikoz_kayitlari');
+          await db.execute('DROP TABLE IF EXISTS yemek_kitabi');
+          await db.execute('DROP TABLE IF EXISTS kullanicilar');
+          await tablolariOlustur(db);
+        } else if (oldVersion < 3) {
+          await db.delete('yemek_kitabi');
+          await _varsayilanYemekleriEkle(db);
+        }
       },
     );
     return _veritabani!;
@@ -121,57 +126,35 @@ class VeritabaniYardimcisi {
       )
     ''');
 
-    // Türk mutfağı genel karbonhidrat rehberi (kişisel veri değildir)
+    await _varsayilanYemekleriEkle(db);
+  }
+
+  /// TürKomp ve standart karbonhidrat değişim listelerine dayalı ortalama
+  /// Türk mutfağı yemek kitabı kayıtlarını ekler.
+  static Future<void> _varsayilanYemekleriEkle(Database db) async {
     const baslangicYemekleri = [
-      YemekOgesi(
-        ad: 'Mercimek Çorbası',
-        porsiyon: '1 Orta Kase (200 ml)',
-        karbonhidratG: 22,
-        glisemikEtki: 'dusuk',
-        sikYenenMi: true,
-      ),
-      YemekOgesi(
-        ad: 'Tam Buğday Ekmeği',
-        porsiyon: '1 İnce Dilim (25 g)',
-        karbonhidratG: 15,
-        glisemikEtki: 'dusuk',
-        sikYenenMi: true,
-      ),
-      YemekOgesi(
-        ad: 'Bulgur Pilavı',
-        porsiyon: '1 Porsiyon (6 yemek kaşığı)',
-        karbonhidratG: 38,
-        glisemikEtki: 'orta',
-        sikYenenMi: true,
-      ),
-      YemekOgesi(
-        ad: 'Orta Boy Elma',
-        porsiyon: '1 Adet (150 g)',
-        karbonhidratG: 18,
-        glisemikEtki: 'dusuk',
-        sikYenenMi: false,
-      ),
-      YemekOgesi(
-        ad: 'Izgara Tavuk & Salata',
-        porsiyon: '1 Porsiyon',
-        karbonhidratG: 8,
-        glisemikEtki: 'dusuk',
-        sikYenenMi: true,
-      ),
-      YemekOgesi(
-        ad: 'Kuru Fasulye & Pilav',
-        porsiyon: '1 Orta Tabak',
-        karbonhidratG: 52,
-        glisemikEtki: 'yuksek',
-        sikYenenMi: false,
-      ),
-      YemekOgesi(
-        ad: 'Yoğurt (Yarım Yağlı)',
-        porsiyon: '1 Kase (150 g)',
-        karbonhidratG: 7,
-        glisemikEtki: 'dusuk',
-        sikYenenMi: false,
-      ),
+      YemekOgesi(ad: 'Mercimek Çorbası', porsiyon: '1 Orta Kase (200 ml)', karbonhidratG: 22, glisemikEtki: 'dusuk', sikYenenMi: true),
+      YemekOgesi(ad: 'Tarhana Çorbası', porsiyon: '1 Orta Kase (200 ml)', karbonhidratG: 24, glisemikEtki: 'orta', sikYenenMi: false),
+      YemekOgesi(ad: 'Ezogelin Çorbası', porsiyon: '1 Orta Kase (200 ml)', karbonhidratG: 23, glisemikEtki: 'dusuk', sikYenenMi: false),
+      YemekOgesi(ad: 'Tam Buğday Ekmeği', porsiyon: '1 İnce Dilim (25 g)', karbonhidratG: 15, glisemikEtki: 'dusuk', sikYenenMi: true),
+      YemekOgesi(ad: 'Beyaz Ekmek', porsiyon: '1 İnce Dilim (25 g)', karbonhidratG: 15, glisemikEtki: 'yuksek', sikYenenMi: false),
+      YemekOgesi(ad: 'Simit', porsiyon: '1 Yarım Simit (50 g)', karbonhidratG: 28, glisemikEtki: 'yuksek', sikYenenMi: false),
+      YemekOgesi(ad: 'Yulaf Ezmesi (Sütlü)', porsiyon: '1 Kase (40 g yulaf)', karbonhidratG: 32, glisemikEtki: 'dusuk', sikYenenMi: true),
+      YemekOgesi(ad: 'Peynirli Omlet & Domates', porsiyon: '2 Yumurta + Salata', karbonhidratG: 4, glisemikEtki: 'dusuk', sikYenenMi: true),
+      YemekOgesi(ad: 'Bulgur Pilavı', porsiyon: '1 Porsiyon (6 yemek kaşığı)', karbonhidratG: 38, glisemikEtki: 'orta', sikYenenMi: true),
+      YemekOgesi(ad: 'Pirinç Pilavı', porsiyon: '1 Porsiyon (6 yemek kaşığı)', karbonhidratG: 42, glisemikEtki: 'yuksek', sikYenenMi: false),
+      YemekOgesi(ad: 'Makarna (Sade/Domatesli)', porsiyon: '1 Orta Tabak (150 g)', karbonhidratG: 40, glisemikEtki: 'orta', sikYenenMi: false),
+      YemekOgesi(ad: 'Kuru Fasulye & Pilav', porsiyon: '1 Orta Tabak', karbonhidratG: 52, glisemikEtki: 'yuksek', sikYenenMi: false),
+      YemekOgesi(ad: 'Nohut Yemeği', porsiyon: '1 Porsiyon (6 yemek kaşığı)', karbonhidratG: 30, glisemikEtki: 'dusuk', sikYenenMi: false),
+      YemekOgesi(ad: 'Izgara Tavuk & Salata', porsiyon: '1 Porsiyon', karbonhidratG: 8, glisemikEtki: 'dusuk', sikYenenMi: true),
+      YemekOgesi(ad: 'Izgara Köfte & Piyaz', porsiyon: '4 Adet Köfte + Salata', karbonhidratG: 18, glisemikEtki: 'dusuk', sikYenenMi: false),
+      YemekOgesi(ad: 'Zeytinyağlı Taze Fasulye', porsiyon: '1 Porsiyon', karbonhidratG: 12, glisemikEtki: 'dusuk', sikYenenMi: false),
+      YemekOgesi(ad: 'Yoğurt (Yarım Yağlı)', porsiyon: '1 Kase (150 g)', karbonhidratG: 7, glisemikEtki: 'dusuk', sikYenenMi: true),
+      YemekOgesi(ad: 'Ayran', porsiyon: '1 Su Bardağı (200 ml)', karbonhidratG: 6, glisemikEtki: 'dusuk', sikYenenMi: false),
+      YemekOgesi(ad: 'Orta Boy Elma', porsiyon: '1 Adet (150 g)', karbonhidratG: 18, glisemikEtki: 'dusuk', sikYenenMi: true),
+      YemekOgesi(ad: 'Muz', porsiyon: '1 Küçük Boy (100 g)', karbonhidratG: 22, glisemikEtki: 'orta', sikYenenMi: false),
+      YemekOgesi(ad: 'Portakal', porsiyon: '1 Orta Boy (150 g)', karbonhidratG: 15, glisemikEtki: 'dusuk', sikYenenMi: false),
+      YemekOgesi(ad: 'Sütlaç', porsiyon: '1 Küçük Kase (150 g)', karbonhidratG: 36, glisemikEtki: 'yuksek', sikYenenMi: false),
     ];
     for (final yemek in baslangicYemekleri) {
       await db.insert('yemek_kitabi', yemek.haritaya());

@@ -54,7 +54,8 @@ class KullaniciProfiliEkrani extends StatelessWidget {
               ),
               subtitle: Text(
                 '${p.eposta.isNotEmpty ? '${p.eposta}\n' : ''}'
-                '${p.diyabetTipi} (${p.yasGrubu}) • Hedef: ${p.hedefAlt.round()}-${p.hedefUst.round()} mg/dL • Günde ${p.gunlukOlcumHedefi} Ölçüm',
+                '${p.diyabetTipi} (${p.yasGrubu}, ${p.kiloKg.round()} kg)\n'
+                'Hedef: ${p.hedefAlt.round()}-${p.hedefUst.round()} mg/dL • Günde ${p.gunlukOlcumHedefi} Ölçüm',
               ),
             ),
           ),

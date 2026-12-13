@@ -14,6 +14,7 @@ class KullaniciProfili {
     required this.aktifMod,
     required this.renkProfili,
     this.yasGrubu = 'Yetişkin',
+    this.kiloKg = 70.0,
     this.gunlukOlcumHedefi = 4,
     this.hatirlatmaAktif = true,
     this.hatirlatmaAraligiSaat = 4,
@@ -37,6 +38,7 @@ class KullaniciProfili {
   final ErisebilirlikModu aktifMod;
   final RenkKorluguProfili renkProfili;
   final String yasGrubu;
+  final double kiloKg;
   final int gunlukOlcumHedefi;
   final bool hatirlatmaAktif;
   final int hatirlatmaAraligiSaat;
@@ -70,6 +72,7 @@ class KullaniciProfili {
     ErisebilirlikModu? aktifMod,
     RenkKorluguProfili? renkProfili,
     String? yasGrubu,
+    double? kiloKg,
     int? gunlukOlcumHedefi,
     bool? hatirlatmaAktif,
     int? hatirlatmaAraligiSaat,
@@ -91,6 +94,7 @@ class KullaniciProfili {
       aktifMod: aktifMod ?? this.aktifMod,
       renkProfili: renkProfili ?? this.renkProfili,
       yasGrubu: yasGrubu ?? this.yasGrubu,
+      kiloKg: kiloKg ?? this.kiloKg,
       gunlukOlcumHedefi: gunlukOlcumHedefi ?? this.gunlukOlcumHedefi,
       hatirlatmaAktif: hatirlatmaAktif ?? this.hatirlatmaAktif,
       hatirlatmaAraligiSaat: hatirlatmaAraligiSaat ?? this.hatirlatmaAraligiSaat,

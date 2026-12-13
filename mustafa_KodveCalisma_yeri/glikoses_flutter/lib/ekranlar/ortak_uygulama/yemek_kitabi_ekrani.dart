@@ -113,6 +113,14 @@ class _YemekKitabiEkraniState extends State<YemekKitabiEkrani> {
                   label: const Text('Sık Yediklerim'),
                   onSelected: (v) => setState(() => _sadeceSikYenen = v),
                 ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Standart porsiyon ortalamaları',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
           ),

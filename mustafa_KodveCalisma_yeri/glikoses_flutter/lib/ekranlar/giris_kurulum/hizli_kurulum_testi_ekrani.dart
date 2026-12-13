@@ -21,6 +21,7 @@ class HizliKurulumTestiEkrani extends StatefulWidget {
 class _HizliKurulumTestiEkraniState extends State<HizliKurulumTestiEkrani> {
   int _adim = 0;
   late String _yasGrubu;
+  late double _kiloKg;
   late bool _insulinKullaniyor;
   late double _hedefAlt;
   late double _hedefUst;
@@ -33,6 +34,7 @@ class _HizliKurulumTestiEkraniState extends State<HizliKurulumTestiEkrani> {
     super.initState();
     final p = context.read<UygulamaDurumu>().profil;
     _yasGrubu = p.yasGrubu;
+    _kiloKg = p.kiloKg;
     _insulinKullaniyor = p.insulinKullaniyorMu;
     _hedefAlt = p.hedefAlt;
     _hedefUst = p.hedefUst;
@@ -45,6 +47,7 @@ class _HizliKurulumTestiEkraniState extends State<HizliKurulumTestiEkrani> {
     final durum = context.read<UygulamaDurumu>();
     await durum.kisiselKurulumKaydet(
       yasGrubu: _yasGrubu,
+      kiloKg: _kiloKg,
       gunlukOlcumHedefi: _gunlukHedef,
       hatirlatmaAktif: _hatirlatmaAktif,
       hatirlatmaAraligiSaat: _hatirlatmaSaat,
@@ -107,6 +110,23 @@ class _HizliKurulumTestiEkraniState extends State<HizliKurulumTestiEkrani> {
                           .toList(),
                     ),
                     const SizedBox(height: 16),
+                    Text(
+                      'Vücut Ağırlığınız: ${_kiloKg.round()} kg',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      'Egzersiz tüketimi ve glikoz dağılım hacmi kalibrasyonu için (doz önerilmez)',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    Slider(
+                      min: 40,
+                      max: 150,
+                      divisions: 110,
+                      value: _kiloKg,
+                      label: '${_kiloKg.round()} kg',
+                      onChanged: (v) => setState(() => _kiloKg = v),
+                    ),
+                    const SizedBox(height: 8),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Dışsal İnsülin Kullanıyorum'),
@@ -175,6 +195,23 @@ class _HizliKurulumTestiEkraniState extends State<HizliKurulumTestiEkrani> {
                           .toList(),
                     ),
                     const SizedBox(height: 16),
+                    Text(
+                      'Vücut Ağırlığınız: ${_kiloKg.round()} kg',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      'Egzersiz tüketimi ve glikoz dağılım hacmi kalibrasyonu için (doz önerilmez)',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    Slider(
+                      min: 40,
+                      max: 150,
+                      divisions: 110,
+                      value: _kiloKg,
+                      label: '${_kiloKg.round()} kg',
+                      onChanged: (v) => setState(() => _kiloKg = v),
+                    ),
+                    const SizedBox(height: 8),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
                       title: const Text('Ölçüm Yapmazsam Hatırlat'),

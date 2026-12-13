@@ -77,6 +77,7 @@ class UygulamaDurumu extends ChangeNotifier {
     final tarama = prefs.getBool('tarama_deseni') ?? true;
     final otoSes = prefs.getBool('otomatik_ses') ?? true;
     final yasGrubu = prefs.getString('yas_grubu') ?? 'Yetişkin';
+    final kiloKg = prefs.getDouble('kilo_kg') ?? 70.0;
     final gunlukHedef = prefs.getInt('gunluk_olcum_hedefi') ?? 4;
     final hatirlatmaAktif = prefs.getBool('hatirlatma_aktif') ?? true;
     final hatirlatmaSaat = prefs.getInt('hatirlatma_araligi_saat') ?? 4;
@@ -96,6 +97,7 @@ class UygulamaDurumu extends ChangeNotifier {
         aktifMod: ErisebilirlikModu.koddanBul(modKodu),
         renkProfili: RenkKorluguProfili.koddanBul(renkKodu),
         yasGrubu: yasGrubu,
+        kiloKg: kiloKg,
         gunlukOlcumHedefi: gunlukHedef,
         hatirlatmaAktif: hatirlatmaAktif,
         hatirlatmaAraligiSaat: hatirlatmaSaat,
@@ -191,6 +193,7 @@ class UygulamaDurumu extends ChangeNotifier {
   /// Kişiselleştirilmiş kurulum sihirbazından gelen rutin & hedef bilgilerini kaydeder.
   Future<void> kisiselKurulumKaydet({
     required String yasGrubu,
+    required double kiloKg,
     required int gunlukOlcumHedefi,
     required bool hatirlatmaAktif,
     required int hatirlatmaAraligiSaat,
@@ -200,6 +203,7 @@ class UygulamaDurumu extends ChangeNotifier {
   }) async {
     _profil = _profil.kopyala(
       yasGrubu: yasGrubu,
+      kiloKg: kiloKg,
       gunlukOlcumHedefi: gunlukOlcumHedefi,
       hatirlatmaAktif: hatirlatmaAktif,
       hatirlatmaAraligiSaat: hatirlatmaAraligiSaat,
@@ -209,6 +213,7 @@ class UygulamaDurumu extends ChangeNotifier {
     );
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('yas_grubu', yasGrubu);
+    await prefs.setDouble('kilo_kg', kiloKg);
     await prefs.setInt('gunluk_olcum_hedefi', gunlukOlcumHedefi);
     await prefs.setBool('hatirlatma_aktif', hatirlatmaAktif);
     await prefs.setInt('hatirlatma_araligi_saat', hatirlatmaAraligiSaat);
@@ -339,6 +344,9 @@ class UygulamaDurumu extends ChangeNotifier {
       egzersizDk,
       yogunluk: egzersizYogunlugu,
     );
+    final kiloParametreleri = GlikozMatematikMotoru.kiloIleParametreUyarla(
+      _profil.kiloKg,
+    );
     final sonuc = GlikozMatematikMotoru.tahminVeGuvenBandiniHesapla(
       g0: glikozMgDl,
       cho: karbonhidratG,
@@ -346,6 +354,7 @@ class UygulamaDurumu extends ChangeNotifier {
       insulinU: insulinU,
       ufukDk: 30.0,
       sigmaCho: sigmaCho,
+      params: kiloParametreleri,
     );
 
     final taslak = GlikozKaydi(
