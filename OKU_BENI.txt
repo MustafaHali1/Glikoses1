@@ -1,0 +1,19 @@
+GlikoSes - kodları çalıştırma
+
+1) Python 3.9 veya üstü kurulu olmalı.
+2) Bu klasörde terminal aç ve kütüphaneleri kur:
+      pip install -r requirements.txt
+3) Tüm hattı çalıştır (veri üretimi, eğitim, analiz, şekiller, PDF):
+      python run_all.py
+   Süre yaklaşık 2-3 dakika. Sonunda GlikoSes_Glikoz_Ongoru_Modeli_Raporu.pdf bu klasörde oluşur.
+
+VS Code'da: klasörü aç (File > Open Folder), run_all.py dosyasını aç ve sağ üstteki çalıştır (▶) düğmesine bas.
+Dosyaları tek tek çalıştırma; sıra önemli, run_all.py sırayı kendisi yönetir.
+
+Dosyalar:
+  simcore.py   simülatör (hasta parametreleri ve denklemler)
+  uret.py      veri seti üretimi (veri.csv.gz, meta.pkl)
+  feat.py, nn.py   özellikler ve sinir ağı
+  train_F.py, train_S.py   sık ve seyrek mod eğitimi
+  analyze_F.py, analyze_S.py   sonuç analizleri
+  figs.py, build_pdf.py   şekiller ve PDF
