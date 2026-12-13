@@ -181,8 +181,13 @@ class SesAsistaniServisi {
       _sttHazir = await _stt.initialize(
         onError: (SpeechRecognitionError e) {
           _dinliyor = false;
-          sonHata = e.errorMsg;
-          _aktifHataGeriCagrisi?.call(e.errorMsg);
+          final msg = _turkceSttHatasi(e.errorMsg);
+          sonHata = msg;
+          if (msg.isNotEmpty) {
+            _aktifHataGeriCagrisi?.call(msg);
+          } else {
+            _aktifDurumBittiGeriCagrisi?.call();
+          }
         },
         onStatus: (String durum) {
           if (durum == 'done' || durum == 'notListening') {
@@ -267,5 +272,26 @@ class SesAsistaniServisi {
     } catch (_) {
       // Platform kanalı yoksa yoksay.
     }
+  }
+
+  /// Android/iOS STT teknik hata kodlarını kullanıcı dostu Türkçeye çevirir.
+  ///
+  /// Sessizlik kaynaklı `error_no_match` ve `error_speech_timeout` durumlarında
+  /// korkutucu hata göstermemek için boş string döndürür.
+  static String _turkceSttHatasi(String kod) {
+    final k = kod.toLowerCase();
+    if (k.contains('no_match') || k.contains('speech_timeout')) {
+      return '';
+    }
+    if (k.contains('permission')) {
+      return 'Mikrofon izni verilmedi.';
+    }
+    if (k.contains('audio')) {
+      return 'Mikrofon sesi alınamadı.';
+    }
+    if (k.contains('network')) {
+      return 'Ses tanıma ağına ulaşılamadı.';
+    }
+    return 'Ses algılanamadı, tekrar dokunabilirsiniz.';
   }
 }

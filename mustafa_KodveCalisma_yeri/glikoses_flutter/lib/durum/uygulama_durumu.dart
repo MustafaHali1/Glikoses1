@@ -60,6 +60,8 @@ class UygulamaDurumu extends ChangeNotifier {
   String _canliAsistanYaniti = '';
   String _canliSesHatasi = '';
   String? _bekleyenAcilacakEkran;
+  StreamSubscription<List<BulutBildirimKaydi>>? _takipciBildirimAboneligi;
+  final Set<String> _gosterilenBildirimIdleri = <String>{};
 
   bool get canliSohbetAktif => _canliSohbetAktif;
   String get canliKismiMetin => _canliKismiMetin;
@@ -788,6 +790,7 @@ class UygulamaDurumu extends ChangeNotifier {
 
   Future<void> _canliDinlemeTurunuBaslat() async {
     if (!_canliSohbetAktif) return;
+    _canliSesHatasi = '';
     final basladi = await SesAsistaniServisi.ornek.dinlemeyiBaslat(
       onKismiSonuc: (metin) {
         _canliKismiMetin = metin;
@@ -805,7 +808,12 @@ class UygulamaDurumu extends ChangeNotifier {
         notifyListeners();
       },
       onHata: (hata) {
-        _canliSesHatasi = hata;
+        if (hata.isNotEmpty) {
+          _canliSesHatasi = hata;
+        }
+        notifyListeners();
+      },
+      onDurdu: () {
         notifyListeners();
       },
     );
@@ -875,6 +883,23 @@ class UygulamaDurumu extends ChangeNotifier {
         adSoyad: takipciAdi,
         rol: takipciRolu,
       );
+      await HatirlatmaServisi.ornek.canliTakipSabitBildirimiGoster(
+        hasta.adSoyad,
+      );
+      await _takipciBildirimAboneligi?.cancel();
+      _takipciBildirimAboneligi = BulutTakipServisi.ornek
+          .canliBildirimlerAkisi(hasta.eslestirmeKodu)
+          .listen((liste) async {
+        for (final b in liste) {
+          if (!b.okunduMu && !_gosterilenBildirimIdleri.contains(b.id)) {
+            _gosterilenBildirimIdleri.add(b.id);
+            await HatirlatmaServisi.ornek.anlikTakipciUyarisiGoster(
+              baslik: b.baslik,
+              mesaj: b.mesaj,
+            );
+          }
+        }
+      });
       notifyListeners();
       return true;
     }
@@ -914,6 +939,10 @@ class UygulamaDurumu extends ChangeNotifier {
   void takipciModundanCik() {
     _takipciModuMu = false;
     _takipEdilenHasta = null;
+    _takipciBildirimAboneligi?.cancel();
+    _takipciBildirimAboneligi = null;
+    HatirlatmaServisi.ornek.canliTakipSabitBildiriminiKapat();
+    HatirlatmaServisi.ornek.alarmiSustur();
     if (_profil.kullaniciId == 0) {
       _girisYapildiMi = false;
     }

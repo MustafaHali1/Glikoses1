@@ -184,7 +184,8 @@ class HatirlatmaServisi {
     });
   }
 
-  /// Takipçi cihazında hastadan gelen acil/kritik durum bildirimini gösterir.
+  /// Takipçi cihazında hastadan gelen acil/kritik durum bildirimini kilitli
+  /// ekranda bile yazılı bildirim + alarm sesiyle gösterir.
   Future<void> anlikTakipciUyarisiGoster({
     required String baslik,
     required String mesaj,
@@ -192,15 +193,69 @@ class HatirlatmaServisi {
     if (!_baslatildi) await baslat();
     if (_baslatildi) {
       try {
+        final detay = AndroidNotificationDetails(
+          'glikoses_takipci_acil_v1',
+          'GlikoSes Acil Takipçi Uyarıları',
+          channelDescription:
+              'Hastada kritik şeker veya ani değişim olduğunda kilit ekranında çalar',
+          importance: Importance.max,
+          priority: Priority.max,
+          category: AndroidNotificationCategory.alarm,
+          visibility: NotificationVisibility.public,
+          fullScreenIntent: true,
+          enableVibration: true,
+          vibrationPattern: Int64List.fromList([0, 700, 250, 700, 250, 900]),
+          playSound: true,
+          styleInformation: BigTextStyleInformation(
+            mesaj,
+            contentTitle: baslik,
+          ),
+          ticker: baslik,
+        );
         await _eklenti.show(
           id: DateTime.now().millisecondsSinceEpoch % 100000,
           title: baslik,
           body: mesaj,
-          notificationDetails: _alarmDetaylari('bildirim'),
+          notificationDetails: NotificationDetails(android: detay),
         );
       } catch (_) {}
     }
-    await gercekSesiCal('bildirim');
+    await gercekSesiCal('alarm');
+  }
+
+  /// Takipçi modunda uygulamanın arka planda uyutulmasını azaltmak için
+  /// bildirim çubuğunda sessiz, sabit canlı takip bildirimi gösterir.
+  Future<void> canliTakipSabitBildirimiGoster(String hastaAdi) async {
+    if (!_baslatildi) await baslat();
+    if (!_baslatildi) return;
+    try {
+      const detay = AndroidNotificationDetails(
+        'glikoses_canli_takip_durum_v1',
+        'GlikoSes Canlı Takip Durumu',
+        channelDescription: 'Takipçi bağlantısı aktifken bildirim çubuğunda kalır',
+        importance: Importance.low,
+        priority: Priority.low,
+        ongoing: true,
+        autoCancel: false,
+        playSound: false,
+        enableVibration: false,
+        visibility: NotificationVisibility.public,
+      );
+      await _eklenti.show(
+        id: 777,
+        title: 'GlikoSes Canlı Takip Aktif',
+        body: '$hastaAdi canlı izleniyor • Kritik durumda kilit ekranında alarm çalar',
+        notificationDetails: const NotificationDetails(android: detay),
+      );
+    } catch (_) {}
+  }
+
+  /// Takipçi çıkış yaptığında sabit canlı takip bildirimini kapatır.
+  Future<void> canliTakipSabitBildiriminiKapat() async {
+    if (!_baslatildi) return;
+    try {
+      await _eklenti.cancel(id: 777);
+    } catch (_) {}
   }
 
   /// Tüm bekleyen ölçüm alarmlarını iptal eder.

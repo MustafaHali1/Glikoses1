@@ -9,6 +9,7 @@ import '../giris_kurulum/giris_ekrani.dart';
 import '../../modeller/erisebilirlik_modu.dart';
 import '../../modeller/glikoz_kaydi.dart';
 import '../../servisler/bulut_takip_servisi.dart';
+import '../../servisler/hatirlatma_servisi.dart';
 
 /// Doktor veya Hasta Yakını için salt-okunur canlı hasta takip paneli.
 ///
@@ -173,6 +174,7 @@ class TakipciPaneliEkrani extends StatelessWidget {
                           alignment: Alignment.centerRight,
                           child: TextButton(
                             onPressed: () {
+                              HatirlatmaServisi.ornek.alarmiSustur();
                               BulutTakipServisi.ornek.bildirimiOkunduIsaretle(
                                 eslestirmeKodu: kod,
                                 bildirimId: sonUyari.id,
