@@ -729,16 +729,23 @@ class UygulamaDurumu extends ChangeNotifier {
         }
         break;
       case 'kayit_ekle':
-        if (sonuc.sekerMgDl != null) {
+        if (sonuc.sekerMgDl != null ||
+            sonuc.karbonhidratG != null ||
+            sonuc.egzersizDk != null) {
+          final kullanilacakSeker =
+              sonuc.sekerMgDl ?? sonKayit?.glikozMgDl ?? 120.0;
           await yeniKayitEkle(
-            glikozMgDl: sonuc.sekerMgDl!,
+            glikozMgDl: kullanilacakSeker,
             karbonhidratG: sonuc.karbonhidratG ?? 0.0,
             egzersizDk: (sonuc.egzersizDk ?? 0).toDouble(),
             girisYontemi: 'sesli',
             notMetni: sonuc.yemekAdi != null
-                ? 'Sesli asistan: ${sonuc.yemekAdi}'
-                : 'Sesli asistan kaydı',
+                ? 'Sesli öğün: ${sonuc.yemekAdi}'
+                : 'Sesli kayıt: $cumle',
           );
+          if (sonuc.geminiIleCozuldu && sonuc.yanitMetni.trim().isNotEmpty) {
+            await sesliOku(sonuc.yanitMetni);
+          }
           return sonuc;
         }
         break;

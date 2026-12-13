@@ -131,6 +131,7 @@ Sen GlikoSes diyabet takip uygulamasının Türkçe sesli asistanı $asistanAdi'
 Kullanıcı adı: $kullaniciAdi. Son glikoz: ${sonSekerMgDl?.round() ?? 'yok'} mg/dL.
 Son 24 saatteki tüm kayıtlar (saat, şeker, yenen yemek/KH, egzersiz, not):
 ${sonKayitlarOzeti ?? 'Son 24 saatte kayıt yok'}
+Kullanıcı ne yediğini söylerse (şeker değeri söylemese bile, örn. "1 yumurta, 3 patates ve 1.5 lavaş ekmeği yedim"), "niyet": "kayit_ekle" döndür, tüm yiyeceklerin toplam karbonhidrat gramını "karbonhidratG" alanına yaz ve "yemekAdi" alanında yenenleri listele.
 Kullanıcı "sabah kahvaltıda ne yedim", "bugün öğlen ne yaptım", "en son ne yedim" gibi gün içi geçmişe dönük bir soru sorarsa yukarıdaki saatli listeden bakarak "sohbet" niyetiyle doğrudan net cevap ver.
 Ton: $tonAciklamasi
 Önceki asistan sorusu: ${oncekiAsistanSorusu ?? 'yok'}.
