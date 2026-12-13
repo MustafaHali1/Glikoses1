@@ -1,0 +1,200 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model (GlikoSes)
+    // ===============================================================
+    //
+    // Security Note:
+    //   The app currently uses 6-digit pairing codes (no Firebase Auth yet).
+    //   Because a 6-digit numeric keyspace (1,000,000 codes) can be enumerated
+    //   if unprotected, enable Firebase App Check and migrate to Firebase Auth
+    //   (e.g., anonymous/custom auth + caregiver link permissions) before
+    //   broad production release.
+    //
+    // Collection: hastalar/{eslestirmeKodu}
+    // Document ID: 6-digit numeric string (^[0-9]{6}$)
+    // Fields:
+    //   - adSoyad: string (required, 1..80 chars)
+    //   - diyabetTipi: string (required, 1..40 chars)
+    //   - hedefAlt: number (required, 40..120, < hedefUst)
+    //   - hedefUst: number (required, 120..300, > hedefAlt)
+    //   - sonGuncelleme: string (10..64 chars) or timestamp (required)
+    //
+    // Subcollection: hastalar/{eslestirmeKodu}/olcumler/{olcumId}
+    // Document ID: non-empty string (1..128 chars)
+    // Fields:
+    //   - tarih_iso: string (required, ISO-8601 format, 19..40 chars)
+    //   - glikoz_mg_dl: number (required, 35..500)
+    //   - karbonhidrat_g: number (required, 0..500)
+    //   - egzersiz_dk: number (required, 0..600)
+    //   - egzersiz_yogunlugu: string (required, 1..30 chars)
+    //   - insulin_u: number (required, 0..100)
+    //   - tahmin_30dk: number (required, 35..500)
+    //   - alt_sinir_95: number (required, 35..500, <= ust_sinir_95)
+    //   - ust_sinir_95: number (required, 35..500, >= alt_sinir_95)
+    //   - durum_etiketi: string (required, 1..60 chars)
+    //   - giris_yontemi: string (required, 1..30 chars)
+    //   - not_metni: string (required, 0..300 chars)
+    //   - bulut_senkron: int (required, 0 or 1)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Validate 6-digit pairing code document ID
+    function isValidPairingCode(code) {
+      return code is string && code.matches('^[0-9]{6}$');
+    }
+
+    // Validate reasonable Firestore document ID length
+    function isValidDocId(docId) {
+      return docId is string && docId.size() >= 1 && docId.size() <= 128;
+    }
+
+    // Validate that the document contains all required fields
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields (no schema pollution)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate string type and inclusive length bounds
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate number (int or float) type and inclusive range bounds
+    function isValidNumberRange(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    // Validate ISO-8601 date string format (with bounded length to prevent 1MB DoS)
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+             dateStr.size() >= 19 &&
+             dateStr.size() <= 40 &&
+             dateStr.matches('^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$');
+    }
+
+    // Validate sonGuncelleme as either a Firestore timestamp or a bounded string
+    function isValidSonGuncelleme(val) {
+      return (val is timestamp) ||
+             (val is string && val.size() >= 10 && val.size() <= 64);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidHasta(data) {
+      let allowedFields = [
+        'adSoyad',
+        'diyabetTipi',
+        'hedefAlt',
+        'hedefUst',
+        'sonGuncelleme'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(allowedFields) &&
+             isValidString(data.adSoyad, 1, 80) &&
+             isValidString(data.diyabetTipi, 1, 40) &&
+             isValidNumberRange(data.hedefAlt, 40, 120) &&
+             isValidNumberRange(data.hedefUst, 120, 300) &&
+             data.hedefAlt < data.hedefUst &&
+             isValidSonGuncelleme(data.sonGuncelleme);
+    }
+
+    function isValidOlcum(data) {
+      let allowedFields = [
+        'tarih_iso',
+        'glikoz_mg_dl',
+        'karbonhidrat_g',
+        'egzersiz_dk',
+        'egzersiz_yogunlugu',
+        'insulin_u',
+        'tahmin_30dk',
+        'alt_sinir_95',
+        'ust_sinir_95',
+        'durum_etiketi',
+        'giris_yontemi',
+        'not_metni',
+        'bulut_senkron'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(allowedFields) &&
+             isValidDateString(data.tarih_iso) &&
+             isValidNumberRange(data.glikoz_mg_dl, 35, 500) &&
+             isValidNumberRange(data.karbonhidrat_g, 0, 500) &&
+             isValidNumberRange(data.egzersiz_dk, 0, 600) &&
+             isValidString(data.egzersiz_yogunlugu, 1, 30) &&
+             isValidNumberRange(data.insulin_u, 0, 100) &&
+             isValidNumberRange(data.tahmin_30dk, 35, 500) &&
+             isValidNumberRange(data.alt_sinir_95, 35, 500) &&
+             isValidNumberRange(data.ust_sinir_95, 35, 500) &&
+             data.alt_sinir_95 <= data.ust_sinir_95 &&
+             isValidString(data.durum_etiketi, 1, 60) &&
+             isValidString(data.giris_yontemi, 1, 30) &&
+             isValidString(data.not_metni, 0, 300) &&
+             data.bulut_senkron is int &&
+             data.bulut_senkron >= 0 &&
+             data.bulut_senkron <= 1;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /hastalar/{eslestirmeKodu} {
+      // Allow direct get by exact 6-digit pairing code only
+      allow get: if isValidPairingCode(eslestirmeKodu);
+
+      // Disallow collection-wide list queries across all patients
+      allow list: if false;
+
+      // Enforce strict schema, type, range, and size validation on create & update
+      allow create: if isValidPairingCode(eslestirmeKodu) &&
+                       isValidHasta(request.resource.data);
+      allow update: if isValidPairingCode(eslestirmeKodu) &&
+                       isValidHasta(request.resource.data);
+
+      // Prevent deletion from untrusted clients
+      allow delete: if false;
+
+      match /olcumler/{olcumId} {
+        // Allow reading/listing measurements only under an existing, valid 6-digit patient code
+        allow read: if isValidPairingCode(eslestirmeKodu) &&
+                       exists(/databases/$(database)/documents/hastalar/$(eslestirmeKodu));
+
+        // Allow creating measurements (supports batched parent+child creation via existsAfter)
+        allow create: if isValidPairingCode(eslestirmeKodu) &&
+                         isValidDocId(olcumId) &&
+                         existsAfter(/databases/$(database)/documents/hastalar/$(eslestirmeKodu)) &&
+                         isValidOlcum(request.resource.data);
+
+        // Allow updating measurements with identical strict schema validation
+        allow update: if isValidPairingCode(eslestirmeKodu) &&
+                         isValidDocId(olcumId) &&
+                         exists(/databases/$(database)/documents/hastalar/$(eslestirmeKodu)) &&
+                         isValidOlcum(request.resource.data);
+
+        // Prevent deletion from untrusted clients
+        allow delete: if false;
+      }
+    }
+
+    // ===============================================================
+    // Default Deny-All Fallback
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

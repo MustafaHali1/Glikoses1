@@ -132,24 +132,11 @@ class TakipciPaneliEkrani extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           ElevatedButton.icon(
-            onPressed: () {
-              final csv = durum.csvRaporuUret();
-              showDialog<void>(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  title: const Text('Klinik CSV Tablosu'),
-                  content: SingleChildScrollView(child: SelectableText(csv)),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: const Text('Kapat'),
-                    ),
-                  ],
-                ),
-              );
+            onPressed: () async {
+              await durum.csvDosyasiniPaylas();
             },
-            icon: const Icon(Icons.download_rounded),
-            label: const Text('CSV Tablosu İndir / Görüntüle'),
+            icon: const Icon(Icons.share_rounded),
+            label: const Text('CSV Tablosu İndir / Paylaş'),
           ),
         ],
       ),

@@ -6,3 +6,6 @@ __pycache__/
 **/__pycache__/
 *.pyc
 mustafa_kod_yeri/
+.idea/
+**/.idea/
+~$*.docx

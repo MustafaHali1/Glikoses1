@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../cekirdek/tema/renk_paleti.dart';
 import '../../durum/uygulama_durumu.dart';
 import '../ortak_uygulama/ayarlar_ekrani.dart';
+import 'gorme_engelli_kamera_ekrani.dart';
 
 /// Görme Engelli Modu için Heinemann (2016) ve TalkBack ilkelerine göre
 /// tasarlanmış %90 boş OLED siyah, ses odaklı ve butonsuz onay ekranı.
@@ -72,6 +73,13 @@ class _GormeEngelliAnaEkraniState extends State<GormeEngelliAnaEkrani> {
           behavior: HitTestBehavior.opaque,
           onTap: () => durum.sonDurumuSesliOku(),
           onDoubleTap: _ciftDokunuslaOnayla,
+          onLongPress: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const GormeEngelliKameraEkrani(),
+              ),
+            );
+          },
           child: Stack(
             children: [
               // Sağ üst köşede tek küçük ayarlar dişlisi (TalkBack odaklanabilir)

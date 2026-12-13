@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../durum/uygulama_durumu.dart';
 import '../../modeller/erisebilirlik_modu.dart';
-import '../ortak_uygulama/ana_kabuk_ekrani.dart';
 import '../ortak_uygulama/renk_korlugu_test_ekrani.dart';
+import 'hizli_kurulum_testi_ekrani.dart';
 
 /// Kullanıcının 5 bilimsel erişilebilirlik modundan birini seçtiği ekran.
 ///
@@ -36,7 +36,7 @@ class ModSecimiEkrani extends StatelessWidget {
     }
 
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const AnaKabukEkrani()),
+      MaterialPageRoute(builder: (_) => const HizliKurulumTestiEkrani()),
       (_) => false,
     );
   }

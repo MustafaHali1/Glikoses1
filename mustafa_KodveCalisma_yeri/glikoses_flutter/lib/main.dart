@@ -1,3 +1,4 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -6,8 +7,13 @@ import 'durum/uygulama_durumu.dart';
 import 'ekranlar/giris_kurulum/giris_ekrani.dart';
 import 'ekranlar/ortak_uygulama/ana_kabuk_ekrani.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Firebase.initializeApp();
+  } catch (_) {
+    // Firebase yapılandırması yoksa offline SQLite ile çalışmaya devam eder.
+  }
   runApp(const GlikoSesUygulamasi());
 }
 

@@ -74,24 +74,11 @@ class GecmisOzetEkrani extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
-            onPressed: () {
-              final csv = durum.csvRaporuUret();
-              showDialog<void>(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  title: const Text('Raporu Dışa Aktar (CSV)'),
-                  content: SingleChildScrollView(child: SelectableText(csv)),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(ctx).pop(),
-                      child: const Text('Kapat'),
-                    ),
-                  ],
-                ),
-              );
+            onPressed: () async {
+              await durum.csvDosyasiniPaylas();
             },
-            icon: const Icon(Icons.download_outlined),
-            label: const Text('Raporu Dışa Aktar (CSV)'),
+            icon: const Icon(Icons.share_outlined),
+            label: const Text('Raporu Dışa Aktar & Paylaş (CSV)'),
           ),
         ],
       ),

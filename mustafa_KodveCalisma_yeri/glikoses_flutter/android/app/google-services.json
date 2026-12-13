@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "976160544633",
+    "project_id": "glikoses",
+    "storage_bucket": "glikoses.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:976160544633:android:2ca020421b6030b32701a8",
+        "android_client_info": {
+          "package_name": "com.glikoses.glikoses_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBoPQ2eqgbcoZPdCrRqA5uEVw6D3TmuFHo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

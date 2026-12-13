@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../cekirdek/matematik/glikoz_matematik.dart';
@@ -339,6 +343,25 @@ class UygulamaDurumu extends ChangeNotifier {
       );
     }
     return satirlar.join('\n');
+  }
+
+  /// Tüm kayıtları gerçek `.csv` dosyasına yazıp sistem paylaşım menüsünü açar.
+  Future<void> csvDosyasiniPaylas() async {
+    final csv = csvRaporuUret();
+    final dizin = await getTemporaryDirectory();
+    final dosya = File('${dizin.path}/glikoses_rapor.csv');
+    await dosya.writeAsString(csv);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(dosya.path)],
+        text: 'GlikoSes Glikoz Takip Raporu (Bilgilendirme Amaçlıdır)',
+      ),
+    );
+  }
+
+  /// Takipçi ekranı için 6 haneli kod üzerinden canlı Firestore akışı döndürür.
+  Stream<List<GlikozKaydi>> takipciCanliAkisi() {
+    return BulutTakipServisi.ornek.canliOlcumAkisi(_profil.eslestirmeKodu);
   }
 
   Future<void> verileriSifirla() async {

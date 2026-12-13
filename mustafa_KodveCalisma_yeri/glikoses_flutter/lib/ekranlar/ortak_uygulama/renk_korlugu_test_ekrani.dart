@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../bilesenler/ishihara_plakasi.dart';
 import '../../cekirdek/renk_korlugu_testi.dart';
 import '../../durum/uygulama_durumu.dart';
 import '../../modeller/erisebilirlik_modu.dart';
@@ -110,24 +111,12 @@ class _RenkKorluguTestEkraniState extends State<RenkKorluguTestEkrani> {
             ),
             const SizedBox(height: 20),
             Center(
-              child: Container(
-                width: 190,
-                height: 190,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: plaka.zeminRengi,
-                  border: Border.all(color: r.kenarlik, width: 2),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  plaka.dogruSecenek,
-                  style: TextStyle(
-                    fontSize: 64,
-                    fontWeight: FontWeight.w900,
-                    color: plaka.sekilRengi,
-                    letterSpacing: 4,
-                  ),
-                ),
+              child: IshiharaPlakasi(
+                plakaId: plaka.id,
+                zeminRengi: plaka.zeminRengi,
+                sekilRengi: plaka.sekilRengi,
+                sayiMetni: plaka.dogruSecenek,
+                kenarlikRengi: r.kenarlik,
               ),
             ),
             const SizedBox(height: 24),
