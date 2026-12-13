@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../cekirdek/rotalar/uygulama_rotalari.dart';
 import '../../durum/uygulama_durumu.dart';
+import '../giris_kurulum/giris_ekrani.dart';
 import '../giris_kurulum/mod_secimi_ekrani.dart';
 import '../kontrolcu/takipci_paneli_ekrani.dart';
 import 'ayarlar_ekrani.dart';
@@ -132,12 +134,23 @@ class KullaniciProfiliEkrani extends StatelessWidget {
           const SizedBox(height: 10),
           ElevatedButton.icon(
             onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ModSecimiEkrani()),
+              UygulamaRotalari.git(
+                context,
+                const ModSecimiEkrani(ilkKurulumMu: false),
               );
             },
             icon: const Icon(Icons.accessibility_new_rounded),
             label: Text('Mod Değiştir (${p.aktifMod.baslik})'),
+          ),
+          const SizedBox(height: 10),
+          TextButton.icon(
+            onPressed: () async {
+              await durum.cikisYap();
+              if (!context.mounted) return;
+              await UygulamaRotalari.kokOlarakGit(context, const GirisEkrani());
+            },
+            icon: const Icon(Icons.logout),
+            label: const Text('Hesap Değiştir / Takipçi Girişine Dön'),
           ),
         ],
       ),

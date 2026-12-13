@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../bilesenler/durum_rozeti.dart';
 import '../../bilesenler/glikoz_egilim_grafigi.dart';
+import '../../cekirdek/rotalar/uygulama_rotalari.dart';
 import '../../durum/uygulama_durumu.dart';
 import '../../modeller/erisebilirlik_modu.dart';
 import 'ayarlar_ekrani.dart';
@@ -46,11 +47,7 @@ class AnaEkran extends StatelessWidget {
           IconButton(
             tooltip: 'Ayarlar',
             icon: const Icon(Icons.settings_outlined),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const AyarlarEkrani()),
-              );
-            },
+            onPressed: () => UygulamaRotalari.git(context, const AyarlarEkrani()),
           ),
         ],
       ),
@@ -110,11 +107,7 @@ class AnaEkran extends StatelessWidget {
           // MERKEZ ODAK: %90 Ses Odaklı Mikrofon Alanı
           InkWell(
             borderRadius: BorderRadius.circular(24),
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const SesliGirisEkrani()),
-              );
-            },
+            onTap: () => UygulamaRotalari.git(context, const SesliGirisEkrani()),
             child: Container(
               padding: EdgeInsets.symmetric(
                 vertical: motorMu ? 36 : 26,
@@ -213,26 +206,21 @@ class AnaEkran extends StatelessWidget {
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 76),
               ),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const GecmisOzetEkrani()),
-                );
-              },
+              onPressed: () => UygulamaRotalari.git(context, const GecmisOzetEkrani()),
               icon: const Icon(Icons.history),
-              label: const Text('Geçmiş Kayıtlar & Profil'),
+              label: const Text('Geçmiş Kayıtlar & Özet'),
             ),
             const SizedBox(height: 18),
             OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(double.infinity, 76),
               ),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const KullaniciProfiliEkrani()),
-                );
-              },
+              onPressed: () => UygulamaRotalari.git(
+                context,
+                const KullaniciProfiliEkrani(),
+              ),
               icon: const Icon(Icons.person_outline),
-              label: const Text('Profil & Mod Değiştir'),
+              label: const Text('Kullanıcı Profili & Mod Değiştir'),
             ),
           ] else
             Wrap(

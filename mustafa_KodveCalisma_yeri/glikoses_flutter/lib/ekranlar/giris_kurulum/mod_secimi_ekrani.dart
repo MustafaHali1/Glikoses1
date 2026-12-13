@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../cekirdek/rotalar/uygulama_rotalari.dart';
 import '../../durum/uygulama_durumu.dart';
 import '../../modeller/erisebilirlik_modu.dart';
+import '../ortak_uygulama/ana_kabuk_ekrani.dart';
 import '../ortak_uygulama/renk_korlugu_test_ekrani.dart';
 import 'hizli_kurulum_testi_ekrani.dart';
 
@@ -11,7 +13,9 @@ import 'hizli_kurulum_testi_ekrani.dart';
 /// Renk Körlüğü Modu seçildiğinde, kullanıcı profilini bilmese bile otomatik
 /// olarak 6 plakalık Mini Renk Görme Testini sunar.
 class ModSecimiEkrani extends StatelessWidget {
-  const ModSecimiEkrani({super.key});
+  const ModSecimiEkrani({super.key, this.ilkKurulumMu = true});
+
+  final bool ilkKurulumMu;
 
   IconData _modIkonu(ErisebilirlikModu mod) {
     return switch (mod) {
@@ -29,16 +33,18 @@ class ModSecimiEkrani extends StatelessWidget {
     if (!context.mounted) return;
 
     if (mod == ErisebilirlikModu.renkKorlugu) {
-      await Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const RenkKorluguTestEkrani()),
-      );
+      await UygulamaRotalari.git(context, const RenkKorluguTestEkrani());
       if (!context.mounted) return;
     }
 
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const HizliKurulumTestiEkrani()),
-      (_) => false,
-    );
+    if (ilkKurulumMu) {
+      await UygulamaRotalari.kokOlarakGit(
+        context,
+        const HizliKurulumTestiEkrani(),
+      );
+    } else {
+      await UygulamaRotalari.kokOlarakGit(context, const AnaKabukEkrani());
+    }
   }
 
   @override

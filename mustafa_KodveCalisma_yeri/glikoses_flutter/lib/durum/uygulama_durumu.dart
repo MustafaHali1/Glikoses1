@@ -120,6 +120,16 @@ class UygulamaDurumu extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Kullanıcı oturumunu kapatır ve giriş ekranına dönüşü sağlar.
+  Future<void> cikisYap() async {
+    _girisYapildiMi = false;
+    _takipciModuMu = false;
+    _takipEdilenKod = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('giris_yapildi', false);
+    notifyListeners();
+  }
+
   /// Aktif erişilebilirlik modunu değiştirir ve kalıcı kaydeder.
   Future<void> modDegistir(ErisebilirlikModu yeniMod) async {
     _profil = _profil.kopyala(aktifMod: yeniMod);

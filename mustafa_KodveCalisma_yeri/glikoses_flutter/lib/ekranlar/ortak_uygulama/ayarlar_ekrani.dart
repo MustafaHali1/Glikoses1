@@ -79,7 +79,9 @@ class AyarlarEkrani extends StatelessWidget {
             subtitle: Text('Şu an: ${p.aktifMod.baslik}'),
             onTap: () {
               Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const ModSecimiEkrani()),
+                MaterialPageRoute(
+                  builder: (_) => const ModSecimiEkrani(ilkKurulumMu: false),
+                ),
               );
             },
           ),

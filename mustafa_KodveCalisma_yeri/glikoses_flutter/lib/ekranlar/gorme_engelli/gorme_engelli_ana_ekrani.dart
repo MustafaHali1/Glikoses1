@@ -134,7 +134,7 @@ class _GormeEngelliAnaEkraniState extends State<GormeEngelliAnaEkrani> {
                       Text(
                         _onayBekleniyor
                             ? '${_bekleyenGlikoz.round()} mg/dL ve ${_bekleyenCho.round()} g karbonhidrat kaydedilsin mi?\n\nOnaylamak için "Evet" deyin veya ekrana çift dokunun.'
-                            : 'Sizi dinliyorum...\n\nTek dokunuş: Son durumu dinle\nÇift dokunuş: Sesli kayıt başlat / onayla',
+                            : 'Sizi dinliyorum...\n\nTek dokunuş: Son durumu dinle\nÇift dokunuş: Sesli kayıt başlat / onayla\nUzun basış: Tabak kamerasını aç',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: Colors.white,

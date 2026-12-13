@@ -12,9 +12,14 @@ import '../../modeller/erisebilirlik_modu.dart';
 /// kaplar. Konuşamayan kullanıcılar için manuel form en alttaki ikincil
 /// bağlantıdan açılır.
 class SesliGirisEkrani extends StatefulWidget {
-  const SesliGirisEkrani({super.key, this.baslangictaManuelAc = false});
+  const SesliGirisEkrani({
+    super.key,
+    this.baslangictaManuelAc = false,
+    this.onKayitTamamlandi,
+  });
 
   final bool baslangictaManuelAc;
+  final VoidCallback? onKayitTamamlandi;
 
   @override
   State<SesliGirisEkrani> createState() => _SesliGirisEkraniState();
@@ -75,6 +80,8 @@ class _SesliGirisEkraniState extends State<SesliGirisEkrani> {
     );
     if (Navigator.of(context).canPop()) {
       Navigator.of(context).pop();
+    } else {
+      widget.onKayitTamamlandi?.call();
     }
   }
 

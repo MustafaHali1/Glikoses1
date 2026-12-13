@@ -36,11 +36,13 @@ class _AnaKabukEkraniState extends State<AnaKabukEkrani> {
       return const AnaEkran();
     }
 
-    const sayfalar = [
-      AnaEkran(),
-      SesliGirisEkrani(),
-      GecmisOzetEkrani(),
-      KullaniciProfiliEkrani(),
+    final sayfalar = [
+      const AnaEkran(),
+      SesliGirisEkrani(
+        onKayitTamamlandi: () => setState(() => _seciliSekme = 0),
+      ),
+      const GecmisOzetEkrani(),
+      const KullaniciProfiliEkrani(),
     ];
 
     return Scaffold(
