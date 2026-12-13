@@ -6,6 +6,7 @@ import 'cekirdek/tema/uygulama_temalari.dart';
 import 'durum/uygulama_durumu.dart';
 import 'ekranlar/giris_kurulum/giris_ekrani.dart';
 import 'ekranlar/ortak_uygulama/ana_kabuk_ekrani.dart';
+import 'servisler/hatirlatma_servisi.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +15,7 @@ Future<void> main() async {
   } catch (_) {
     // Firebase yapılandırması yoksa offline SQLite ile çalışmaya devam eder.
   }
+  await HatirlatmaServisi.ornek.baslat();
   runApp(const GlikoSesUygulamasi());
 }
 

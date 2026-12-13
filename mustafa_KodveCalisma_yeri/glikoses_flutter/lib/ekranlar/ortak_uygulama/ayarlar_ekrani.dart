@@ -63,6 +63,73 @@ class AyarlarEkrani extends StatelessWidget {
             ),
           ),
           const Divider(),
+          SwitchListTile(
+            title: const Text('Ölçüm Alarmı (Sayaç Sıfırlamalı)'),
+            subtitle: const Text(
+              'Ölçüm yapılmadığında yüksek ses/titreşimli alarm çalar; her ölçümde sayaç sıfırlanır',
+            ),
+            value: p.hatirlatmaAktif,
+            onChanged: (v) =>
+                durum.alarmAyarlariniGuncelle(hatirlatmaAktif: v),
+          ),
+          if (p.hatirlatmaAktif) ...[
+            ListTile(
+              title: Text(
+                'Kaç Saat Sonra Alarm Çalsın? (${p.hatirlatmaAraligiSaat} saat)',
+              ),
+              subtitle: Wrap(
+                spacing: 8,
+                children: [1, 2, 3, 4, 6, 8]
+                    .map(
+                      (saat) => ChoiceChip(
+                        label: Text('${saat}s'),
+                        selected: p.hatirlatmaAraligiSaat == saat,
+                        onSelected: (_) => durum.alarmAyarlariniGuncelle(
+                          hatirlatmaAraligiSaat: saat,
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+            ListTile(
+              title: Text(
+                'Günde En Fazla Kaç Alarm? (${p.gunlukOlcumHedefi} kez)',
+              ),
+              subtitle: Wrap(
+                spacing: 8,
+                children: [2, 3, 4, 6, 8]
+                    .map(
+                      (kez) => ChoiceChip(
+                        label: Text('$kez kez'),
+                        selected: p.gunlukOlcumHedefi == kez,
+                        onSelected: (_) => durum.alarmAyarlariniGuncelle(
+                          gunlukOlcumHedefi: kez,
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  await durum.testAlarmiCal();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('5 saniye sonra test alarmı çalacak!'),
+                      ),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.alarm_on_outlined),
+                label: const Text('5 Saniye Sonra Test Alarmı Çal'),
+              ),
+            ),
+          ],
+          const Divider(),
           ListTile(
             leading: const Icon(Icons.palette_outlined),
             title: const Text('Mini Renk Görme Testini Başlat'),

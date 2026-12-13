@@ -14,6 +14,7 @@ import '../modeller/glikoz_kaydi.dart';
 import '../modeller/kullanici_profili.dart';
 import '../modeller/yemek_ogesi.dart';
 import '../servisler/bulut_takip_servisi.dart';
+import '../servisler/hatirlatma_servisi.dart';
 import '../servisler/ses_asistani_servisi.dart';
 import '../veritabani/veritabani_yardimcisi.dart';
 
@@ -138,6 +139,7 @@ class UygulamaDurumu extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('aktif_kullanici_id', k.id);
     await BulutTakipServisi.ornek.profiliSenkronizeEt(_profil);
+    await _alarmSayaciniGuncelle();
     notifyListeners();
   }
 
@@ -219,7 +221,40 @@ class UygulamaDurumu extends ChangeNotifier {
     await prefs.setInt('hatirlatma_araligi_saat', hatirlatmaAraligiSaat);
     await prefs.setBool('insulin_kullaniyor', insulinKullaniyorMu);
     await BulutTakipServisi.ornek.profiliSenkronizeEt(_profil);
+    await _alarmSayaciniGuncelle();
     notifyListeners();
+  }
+
+  /// Ayarlardan gelen alarm sıklığı, günlük limit ve aktiflik tercihlerini günceller.
+  Future<void> alarmAyarlariniGuncelle({
+    bool? hatirlatmaAktif,
+    int? hatirlatmaAraligiSaat,
+    int? gunlukOlcumHedefi,
+  }) async {
+    _profil = _profil.kopyala(
+      hatirlatmaAktif: hatirlatmaAktif,
+      hatirlatmaAraligiSaat: hatirlatmaAraligiSaat,
+      gunlukOlcumHedefi: gunlukOlcumHedefi,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('hatirlatma_aktif', _profil.hatirlatmaAktif);
+    await prefs.setInt('hatirlatma_araligi_saat', _profil.hatirlatmaAraligiSaat);
+    await prefs.setInt('gunluk_olcum_hedefi', _profil.gunlukOlcumHedefi);
+    await _alarmSayaciniGuncelle();
+    notifyListeners();
+  }
+
+  Future<void> _alarmSayaciniGuncelle() async {
+    await HatirlatmaServisi.ornek.sayaciSifirlaVeAlarmKur(
+      hatirlatmaAktif: _profil.hatirlatmaAktif,
+      aralikSaat: _profil.hatirlatmaAraligiSaat,
+      bugunkuOlcumSayisi: bugunkuOlcumSayisi(),
+      gunlukMaxBildirim: _profil.gunlukOlcumHedefi,
+    );
+  }
+
+  Future<void> testAlarmiCal() async {
+    await HatirlatmaServisi.ornek.testAlarmiGonder();
   }
 
   /// Bugün yapılan ölçüm sayısını döndürür.
@@ -380,6 +415,7 @@ class UygulamaDurumu extends ChangeNotifier {
       kayit: taslak,
     );
     _kayitlar = await _db.glikozKayitlariniGetir(_profil.kullaniciId);
+    await _alarmSayaciniGuncelle();
 
     if (_profil.otomatikSesliOkuma) {
       await sesliOku(
