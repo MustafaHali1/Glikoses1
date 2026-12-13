@@ -1,0 +1,349 @@
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../cekirdek/matematik/glikoz_matematik.dart';
+import '../cekirdek/renk_korlugu_testi.dart';
+import '../cekirdek/ses/turkce_ses_ayristirici.dart';
+import '../cekirdek/tema/renk_paleti.dart';
+import '../modeller/erisebilirlik_modu.dart';
+import '../modeller/glikoz_kaydi.dart';
+import '../modeller/kullanici_profili.dart';
+import '../modeller/yemek_ogesi.dart';
+import '../servisler/bulut_takip_servisi.dart';
+import '../servisler/ses_asistani_servisi.dart';
+import '../veritabani/veritabani_yardimcisi.dart';
+
+/// Tüm uygulama durumunu (veritabanı, aktif erişilebilirlik modu, profil,
+/// yemek kitabı, renk körlüğü testi ve takipçi oturumu) yöneten merkezi sınıf.
+///
+/// Ekranlar yalnızca bu sınıfın metotlarını çağırır; ekran dosyalarında iş mantığı yoktur.
+class UygulamaDurumu extends ChangeNotifier {
+  UygulamaDurumu({
+    VeritabaniYardimcisi? veritabani,
+  }) : _db = veritabani ?? VeritabaniYardimcisi.ornek;
+
+  final VeritabaniYardimcisi _db;
+
+  KullaniciProfili _profil = KullaniciProfili.varsayilan;
+  List<GlikozKaydi> _kayitlar = [];
+  List<YemekOgesi> _yemekKitabi = [];
+  bool _yukleniyor = true;
+  bool _girisYapildiMi = false;
+  bool _takipciModuMu = false;
+  String _sonSesAltYazisi = '';
+  RenkTestSonucu? _sonRenkTesti;
+
+  KullaniciProfili get profil => _profil;
+  List<GlikozKaydi> get kayitlar => List.unmodifiable(_kayitlar);
+  List<YemekOgesi> get yemekKitabi => List.unmodifiable(_yemekKitabi);
+  bool get yukleniyor => _yukleniyor;
+  bool get girisYapildiMi => _girisYapildiMi;
+  bool get takipciModuMu => _takipciModuMu;
+  String get sonSesAltYazisi => _sonSesAltYazisi;
+  RenkTestSonucu? get sonRenkTesti => _sonRenkTesti;
+
+  /// Aktif mod ve renk profiline göre merkezi tema renk setini döndürür.
+  TemaRenkSeti get renkler => RenkPaleti.setGetir(
+        _profil.aktifMod,
+        renkProfili: _profil.renkProfili,
+      );
+
+  /// En güncel glikoz kaydını döndürür (yoksa null).
+  GlikozKaydi? get sonKayit => _kayitlar.isNotEmpty ? _kayitlar.first : null;
+
+  /// Testlerde platform kanalı veya asenkron bekleme olmadan hazır durum yükler.
+  void testIcinHazirla() {
+    _yukleniyor = false;
+    _girisYapildiMi = false;
+    notifyListeners();
+  }
+
+  /// Uygulama açılışında tercihleri ve SQLite verilerini yükler.
+  Future<void> baslat() async {
+    _yukleniyor = true;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    final modKodu = prefs.getString('aktif_mod');
+    final renkKodu = prefs.getString('renk_profili');
+    final ad = prefs.getString('ad_soyad');
+    final tip = prefs.getString('diyabet_tipi');
+    final yaziOlcek = prefs.getDouble('yazi_olcegi') ?? 1.0;
+    final sesHizi = prefs.getDouble('ses_hizi') ?? 1.0;
+    final tarama = prefs.getBool('tarama_deseni') ?? true;
+    final otoSes = prefs.getBool('otomatik_ses') ?? true;
+    _girisYapildiMi = prefs.getBool('giris_yapildi') ?? false;
+
+    _profil = _profil.kopyala(
+      adSoyad: ad ?? _profil.adSoyad,
+      diyabetTipi: tip ?? _profil.diyabetTipi,
+      aktifMod: ErisebilirlikModu.koddanBul(modKodu),
+      renkProfili: RenkKorluguProfili.koddanBul(renkKodu),
+      yaziOlcegi: yaziOlcek,
+      sesHizi: sesHizi,
+      taramaDeseniAktif: tarama,
+      otomatikSesliOkuma: otoSes,
+    );
+
+    _kayitlar = await _db.glikozKayitlariniGetir();
+    _yemekKitabi = await _db.yemekKitabiniGetir();
+
+    _yukleniyor = false;
+    notifyListeners();
+  }
+
+  /// Kullanıcı girişini veya yeni kaydını tamamlar.
+  Future<void> girisTamamla({
+    String? adSoyad,
+    String? diyabetTipi,
+    double? hedefAlt,
+    double? hedefUst,
+  }) async {
+    _profil = _profil.kopyala(
+      adSoyad: adSoyad,
+      diyabetTipi: diyabetTipi,
+      hedefAlt: hedefAlt,
+      hedefUst: hedefUst,
+    );
+    _girisYapildiMi = true;
+    _takipciModuMu = false;
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('giris_yapildi', true);
+    await prefs.setString('ad_soyad', _profil.adSoyad);
+    await prefs.setString('diyabet_tipi', _profil.diyabetTipi);
+    notifyListeners();
+  }
+
+  /// Aktif erişilebilirlik modunu değiştirir ve kalıcı kaydeder.
+  Future<void> modDegistir(ErisebilirlikModu yeniMod) async {
+    _profil = _profil.kopyala(aktifMod: yeniMod);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('aktif_mod', yeniMod.kod);
+    notifyListeners();
+  }
+
+  /// Kullanıcı ayarlarını günceller.
+  Future<void> ayarlariGuncelle({
+    double? yaziOlcegi,
+    double? sesHizi,
+    bool? otomatikSesliOkuma,
+    bool? taramaDeseniAktif,
+    bool? sesTusuylaBaslat,
+  }) async {
+    _profil = _profil.kopyala(
+      yaziOlcegi: yaziOlcegi,
+      sesHizi: sesHizi,
+      otomatikSesliOkuma: otomatikSesliOkuma,
+      taramaDeseniAktif: taramaDeseniAktif,
+      sesTusuylaBaslat: sesTusuylaBaslat,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('yazi_olcegi', _profil.yaziOlcegi);
+    await prefs.setDouble('ses_hizi', _profil.sesHizi);
+    await prefs.setBool('otomatik_ses', _profil.otomatikSesliOkuma);
+    await prefs.setBool('tarama_deseni', _profil.taramaDeseniAktif);
+    notifyListeners();
+  }
+
+  /// Renk körlüğü backend testini değerlendirir, profili kaydeder ve
+  /// uygulamanın tüm temasına anında yansıtır.
+  Future<RenkTestSonucu> renkTestiniDegerlendirVeUygula(
+    Map<int, String> yanitlar,
+  ) async {
+    final sonuc = RenkKorluguTestMotoru.degerlendir(yanitlar);
+    _sonRenkTesti = sonuc;
+    await renkProfiliniManuelSec(sonuc.belirlenenProfil);
+    return sonuc;
+  }
+
+  /// Renk körlüğü alt profilini doğrudan seçer ve kaydeder.
+  Future<void> renkProfiliniManuelSec(RenkKorluguProfili profil) async {
+    _profil = _profil.kopyala(
+      aktifMod: ErisebilirlikModu.renkKorlugu,
+      renkProfili: profil,
+    );
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('aktif_mod', ErisebilirlikModu.renkKorlugu.kod);
+    await prefs.setString('renk_profili', profil.kod);
+    notifyListeners();
+  }
+
+  /// Matematik çekirdeğini çalıştırarak yeni glikoz/öğün/egzersiz kaydı ekler,
+  /// SQLite'a yazar ve 6 haneli kodla buluta senkronize eder.
+  Future<GlikozKaydi> yeniKayitEkle({
+    required double glikozMgDl,
+    double karbonhidratG = 0.0,
+    double egzersizDk = 0.0,
+    String egzersizYogunlugu = 'orta',
+    double insulinU = 0.0,
+    String girisYontemi = 'ses',
+    String notMetni = '',
+    double sigmaCho = 5.0,
+  }) async {
+    final eMetSaat = GlikozMatematikMotoru.egzersizMetSaatHesapla(
+      egzersizDk,
+      yogunluk: egzersizYogunlugu,
+    );
+    final sonuc = GlikozMatematikMotoru.tahminVeGuvenBandiniHesapla(
+      g0: glikozMgDl,
+      cho: karbonhidratG,
+      egzersizMetSaat: eMetSaat,
+      insulinU: insulinU,
+      ufukDk: 30.0,
+      sigmaCho: sigmaCho,
+    );
+
+    final taslak = GlikozKaydi(
+      tarihIso: DateTime.now().toIso8601String(),
+      glikozMgDl: glikozMgDl,
+      karbonhidratG: karbonhidratG,
+      egzersizDk: egzersizDk,
+      egzersizYogunlugu: egzersizYogunlugu,
+      insulinU: insulinU,
+      tahmin30Dk: double.parse(sonuc.tahminMgDl.toStringAsFixed(1)),
+      altSinir95: double.parse(sonuc.altSinir95.toStringAsFixed(1)),
+      ustSinir95: double.parse(sonuc.ustSinir95.toStringAsFixed(1)),
+      durumEtiketi: sonuc.durumEtiketi,
+      girisYontemi: girisYontemi,
+      notMetni: notMetni,
+      bulutSenkronMu: true,
+    );
+
+    await _db.glikozKaydiEkle(taslak);
+    await BulutTakipServisi.ornek.kaydiSenkronizeEt(
+      profil: _profil,
+      kayit: taslak,
+    );
+    _kayitlar = await _db.glikozKayitlariniGetir();
+
+    if (_profil.otomatikSesliOkuma) {
+      await sesliOku(
+        'Kayıt eklendi. Mevcut şeker ${glikozMgDl.round()}, 30 dakika tahmini ${taslak.tahmin30Dk.round()} miligram desilitre, ${taslak.durumEtiketi}.',
+      );
+    }
+
+    notifyListeners();
+    return _kayitlar.first;
+  }
+
+  /// Sesli metni ayrıştırır; özet veya yemek kitabı sorgusunu yanıtlar.
+  Future<SesAyristirmaSonucu> sesliMetniIsle(String cumle) async {
+    final sonuc = TurkceSesAyristirici.ayristir(cumle);
+    if (sonuc.ozetIstegiMi) {
+      await sonDurumuSesliOku();
+    } else if (sonuc.yemekSorgusuMu) {
+      final eslesen = _yemekKitabi.where(
+        (y) => y.ad.toLowerCase().contains(sonuc.arananYemek),
+      );
+      if (eslesen.isNotEmpty) {
+        final y = eslesen.first;
+        await sesliOku('${y.ad}, ${y.porsiyon} için yaklaşık ${y.karbonhidratG.round()} gram karbonhidrat içerir.');
+      } else {
+        await sesliOku('Yemek kitabında bu öğün bulunamadı.');
+      }
+    }
+    return sonuc;
+  }
+
+  /// Yemek kitabını filtreli döndürür ve yeni yemek eklenmesini sağlar.
+  List<YemekOgesi> yemekAra(String arama, {bool sadeceSikYenen = false}) {
+    final q = arama.trim().toLowerCase();
+    return _yemekKitabi.where((y) {
+      if (sadeceSikYenen && !y.sikYenenMi) return false;
+      if (q.isNotEmpty && !y.ad.toLowerCase().contains(q)) return false;
+      return true;
+    }).toList();
+  }
+
+  Future<void> yemekKitabinaEkle(YemekOgesi yemek) async {
+    await _db.yemekEkle(yemek);
+    _yemekKitabi = await _db.yemekKitabiniGetir();
+    notifyListeners();
+  }
+
+  /// Takipçi (doktor/yakın) eşleştirme kodunu doğrular ve kontrolcü paneline geçirir.
+  Future<bool> takipciOlarakBaglan(String kod) async {
+    final gecerli = await BulutTakipServisi.ornek.koduDogrula(
+      kod,
+      _profil.eslestirmeKodu,
+    );
+    if (gecerli) {
+      _takipciModuMu = true;
+      _girisYapildiMi = true;
+      notifyListeners();
+    }
+    return gecerli;
+  }
+
+  void takipciModundanCik() {
+    _takipciModuMu = false;
+    notifyListeners();
+  }
+
+  /// Son glikoz ve 30 dk eğilim özetini seslendirir.
+  Future<void> sonDurumuSesliOku() async {
+    final son = sonKayit;
+    if (son == null) {
+      await sesliOku('Henüz kayıtlı glikoz ölçümü bulunmamaktadır.');
+      return;
+    }
+    await sesliOku(
+      'Son ölçüm ${son.glikozMgDl.round()} miligram desilitre, durum ${son.durumEtiketi}. '
+      '30 dakikalık tahmin ${son.tahmin30Dk.round()} miligram desilitre.',
+    );
+  }
+
+  Future<void> sesliOku(String metin) async {
+    _sonSesAltYazisi = metin;
+    await SesAsistaniServisi.ornek.sesliOku(metin, hiz: _profil.sesHizi);
+    notifyListeners();
+  }
+
+  /// Ortalama glikoz, hedef aralık yüzdesi (TIR) ve hipo/hiper sayılarını hesaplar.
+  Map<String, dynamic> istatistikOzeti() {
+    if (_kayitlar.isEmpty) {
+      return {'ortalama': 0, 'tir': 0, 'hipo': 0, 'hiper': 0, 'toplam': 0};
+    }
+    var toplam = 0.0;
+    var hedefte = 0;
+    var hipo = 0;
+    var hiper = 0;
+    for (final k in _kayitlar) {
+      toplam += k.glikozMgDl;
+      if (k.glikozMgDl < _profil.hedefAlt) {
+        hipo++;
+      } else if (k.glikozMgDl > _profil.hedefUst) {
+        hiper++;
+      } else {
+        hedefte++;
+      }
+    }
+    return {
+      'ortalama': (toplam / _kayitlar.length).round(),
+      'tir': ((hedefte / _kayitlar.length) * 100).round(),
+      'hipo': hipo,
+      'hiper': hiper,
+      'toplam': _kayitlar.length,
+    };
+  }
+
+  /// Tüm kayıtları CSV tablo metni olarak dışa aktarır.
+  String csvRaporuUret() {
+    final satirlar = <String>[
+      'Tarih,Glikoz(mg/dL),Karbonhidrat(g),Egzersiz(dk),Insulin(U),Tahmin30dk,Durum',
+    ];
+    for (final k in _kayitlar) {
+      satirlar.add(
+        '${k.tarihIso},${k.glikozMgDl},${k.karbonhidratG},${k.egzersizDk},${k.insulinU},${k.tahmin30Dk},${k.durumEtiketi}',
+      );
+    }
+    return satirlar.join('\n');
+  }
+
+  Future<void> verileriSifirla() async {
+    await _db.tumKayitlariTemizle();
+    _kayitlar = [];
+    notifyListeners();
+  }
+}

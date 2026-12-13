@@ -1,0 +1,146 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../durum/uygulama_durumu.dart';
+import '../giris_kurulum/mod_secimi_ekrani.dart';
+import '../kontrolcu/takipci_paneli_ekrani.dart';
+import 'ayarlar_ekrani.dart';
+import 'yemek_kitabi_ekrani.dart';
+
+/// Kullanıcının kişisel bilgilerini, son ölçüm/öğün/egzersiz alışkanlıklarını,
+/// 6 haneli Takipçi Eşleştirme Kodunu ve mod değiştirme aksiyonlarını tutan profil ekranı.
+class KullaniciProfiliEkrani extends StatelessWidget {
+  const KullaniciProfiliEkrani({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final durum = context.watch<UygulamaDurumu>();
+    final r = durum.renkler;
+    final p = durum.profil;
+    final son = durum.sonKayit;
+    final ist = durum.istatistikOzeti();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Kullanıcı Profili'),
+        actions: [
+          IconButton(
+            tooltip: 'Ayarlar',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AyarlarEkrani()),
+              );
+            },
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(
+                backgroundColor: r.birincil,
+                foregroundColor: r.birincilUzeri,
+                child: const Icon(Icons.person_outline),
+              ),
+              title: Text(
+                p.adSoyad,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(
+                '${p.diyabetTipi} • Hedef: ${p.hedefAlt.round()}-${p.hedefUst.round()} mg/dL',
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Kişisel Ölçüm & Alışkanlık Özeti',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 10),
+                  Text('Ortalama Glikoz: ${ist['ortalama']} mg/dL'),
+                  Text(
+                    'Son Öğün (KH): ${son?.karbonhidratG.round() ?? 0} g'
+                    '${(son?.notMetni ?? '').isNotEmpty ? ' (${son!.notMetni})' : ''}',
+                  ),
+                  Text('Son Egzersiz: ${son?.egzersizDk.round() ?? 0} dk (${son?.egzersizYogunlugu ?? 'orta'})'),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Takipçi Eşleştirme Kodu (Doktor / Yakın)',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        '${p.eslestirmeKodu.substring(0, 3)} ${p.eslestirmeKodu.substring(3)}',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 3,
+                          color: r.birincil,
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const TakipciPaneliEkrani(
+                                takipciRolu: 'Doktor Önizleme',
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.visibility_outlined),
+                        label: const Text('Paneli Gör'),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          OutlinedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const YemekKitabiEkrani()),
+              );
+            },
+            icon: const Icon(Icons.menu_book_outlined),
+            label: const Text('Yemek Kitabı (KH Rehberi)'),
+          ),
+          const SizedBox(height: 10),
+          ElevatedButton.icon(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ModSecimiEkrani()),
+              );
+            },
+            icon: const Icon(Icons.accessibility_new_rounded),
+            label: Text('Mod Değiştir (${p.aktifMod.baslik})'),
+          ),
+        ],
+      ),
+    );
+  }
+}

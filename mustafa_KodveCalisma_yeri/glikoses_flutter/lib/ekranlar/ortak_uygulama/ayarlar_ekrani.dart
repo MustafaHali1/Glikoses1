@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../durum/uygulama_durumu.dart';
+import '../../modeller/erisebilirlik_modu.dart';
+import '../giris_kurulum/mod_secimi_ekrani.dart';
+import 'renk_korlugu_test_ekrani.dart';
+
+/// Erişilebilirlik, sesli asistan hızı, yazı ölçeği, renk körlüğü testi
+/// ve veri gizliliği kontrollerini barındıran merkezi Ayarlar ekranı.
+class AyarlarEkrani extends StatelessWidget {
+  const AyarlarEkrani({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final durum = context.watch<UygulamaDurumu>();
+    final p = durum.profil;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Ayarlar')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          SwitchListTile(
+            title: const Text('Otomatik Sesli Okuma'),
+            subtitle: const Text('Yeni kayıt ve özetleri otomatik seslendir'),
+            value: p.otomatikSesliOkuma,
+            onChanged: (v) => durum.ayarlariGuncelle(otomatikSesliOkuma: v),
+          ),
+          SwitchListTile(
+            title: const Text('Grafiklerde Tarama Deseni (///)'),
+            subtitle: const Text('Renk körlüğü için desen ve şekil desteği'),
+            value: p.taramaDeseniAktif,
+            onChanged: (v) => durum.ayarlariGuncelle(taramaDeseniAktif: v),
+          ),
+          SwitchListTile(
+            title: const Text('Fiziksel Ses Tuşuyla Başlatma'),
+            subtitle: const Text('Görme engelli hızlı ses asistanı kısayolu'),
+            value: p.sesTusuylaBaslat,
+            onChanged: (v) => durum.ayarlariGuncelle(sesTusuylaBaslat: v),
+          ),
+          const Divider(),
+          ListTile(
+            title: const Text('Sesli Asistan Hızı'),
+            subtitle: Slider(
+              min: 0.7,
+              max: 1.4,
+              divisions: 7,
+              value: p.sesHizi,
+              label: '${p.sesHizi.toStringAsFixed(1)}x',
+              onChanged: (v) => durum.ayarlariGuncelle(sesHizi: v),
+            ),
+          ),
+          ListTile(
+            title: const Text('Yazı Boyutu Ölçeği'),
+            subtitle: Slider(
+              min: 0.9,
+              max: 1.4,
+              divisions: 5,
+              value: p.yaziOlcegi,
+              label: '${(p.yaziOlcegi * 100).round()}%',
+              onChanged: (v) => durum.ayarlariGuncelle(yaziOlcegi: v),
+            ),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.palette_outlined),
+            title: const Text('Mini Renk Görme Testini Başlat'),
+            subtitle: Text('Aktif Profil: ${p.renkProfili.baslik}'),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const RenkKorluguTestEkrani()),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.accessibility_new_rounded),
+            title: const Text('Erişilebilirlik Modunu Değiştir'),
+            subtitle: Text('Şu an: ${p.aktifMod.baslik}'),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ModSecimiEkrani()),
+              );
+            },
+          ),
+          const SizedBox(height: 16),
+          OutlinedButton.icon(
+            onPressed: () async {
+              await durum.verileriSifirla();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Yerel ölçüm geçmişi temizlendi.')),
+                );
+              }
+            },
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('Yerel Ölçüm Verilerini Temizle'),
+          ),
+          const SizedBox(height: 12),
+          if (p.aktifMod == ErisebilirlikModu.gormeEngelli)
+            Text(
+              'Kişisel Özet: ${p.adSoyad} • Kod: ${p.eslestirmeKodu}',
+              textAlign: TextAlign.center,
+            ),
+        ],
+      ),
+    );
+  }
+}
