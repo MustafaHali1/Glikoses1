@@ -413,9 +413,16 @@ class AkilliSesBeyni {
       caseSensitive: false,
     ).firstMatch(kucuk);
 
+    final mmolMu = RegExp(
+      r'(?:mmol|milimol|milli\s*mol|mol\s*/?\s*(?:l|lt|litre))',
+      caseSensitive: false,
+    ).hasMatch(kucuk);
     double? seker = sekerEslesme != null
         ? double.tryParse(sekerEslesme.group(1)!.replaceAll(',', '.'))
         : null;
+    if (seker != null && mmolMu && seker > 0 && seker <= 40) {
+      seker = double.parse((seker * 18.0182).toStringAsFixed(1));
+    }
     double? kh = khEslesme != null
         ? double.tryParse(khEslesme.group(1)!.replaceAll(',', '.'))
         : null;

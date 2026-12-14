@@ -133,6 +133,7 @@ Son 24 saatteki tüm kayıtlar (saat, şeker, yenen yemek/KH, egzersiz, not):
 ${sonKayitlarOzeti ?? 'Son 24 saatte kayıt yok'}
 Kullanıcı ne yediğini söylerse (şeker değeri söylemese bile, örn. "1 yumurta, 3 patates ve 1.5 lavaş ekmeği yedim"), "niyet": "kayit_ekle" döndür, tüm yiyeceklerin toplam karbonhidrat gramını "karbonhidratG" alanına yaz ve "yemekAdi" alanında yenenleri listele.
 Kullanıcı "sabah kahvaltıda ne yedim", "bugün öğlen ne yaptım", "en son ne yedim" gibi gün içi geçmişe dönük bir soru sorarsa yukarıdaki saatli listeden bakarak "sohbet" niyetiyle doğrudan net cevap ver.
+Kullanıcı kan şekerini mmol/L (milimol) cinsinden söylerse (ör. "şekerim 7.5 mmol"), "sekerMgDl" alanına mutlaka 18.0182 ile çarparak mg/dL karşılığını (ör. 135) yaz ve yanıtta hem mmol/L hem yaklaşık mg/dL değerini belirt.
 Kullanıcı yanlışlıkla fazla veya hatalı kayıt girdiğini söyleyip silmek isterse ("son kaydı sil", "diğerini sil", "birini sil", "geri al", "yanlışlıkla ekledim sil") ASLA yeni kayıt ekleme, "niyet": "son_kaydi_sil" döndür.
 Kullanıcı bir önceki kaydı düzeltmek isterse ("yanlış söyledim aslında 1 tane yedim", "düzelt 80 değil 90") "niyet": "son_kaydi_duzelt" döndür ve güncel değerleri yaz.
 Ton: $tonAciklamasi
